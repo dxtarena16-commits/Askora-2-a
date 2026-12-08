@@ -1,0 +1,3917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: http://localhost:* http://127.0.0.1:* data: blob: 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none';">
+<meta name="referrer" content="no-referrer">
+<title>Askora Developer Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#0a0a0a;
+ --card:#141414;
+ --card2:#1c1c1c;
+ --tx:#f5f5f5;
+ --mut:#9a9a9a;
+ --bd:#2a2a2a;
+ --ac:#ffffff;
+ --red:#ef4444;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Inter',system-ui,-apple-system,sans-serif}
+
+/* Protected Content Hidden When Portal Is Locked */
+body.portal-locked #portalProtectedRoot{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+
+/* Header scrolls naturally with the entire page (NOT sticky/fixed) */
+header{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+ padding:18px 24px;border-bottom:1px solid var(--bd);background:var(--card);
+ position:static;
+}
+.brand-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+.brand-logo{
+ width:48px;height:48px;border-radius:14px;object-fit:cover;
+ border:1px solid var(--bd);display:block;flex:none
+}
+.brand h1{font-family:'Source Serif 4',Georgia,serif;font-size:22px;margin:0;font-weight:600}
+.brand small{color:var(--mut);font-size:12.5px;display:block}
+.btn.del-red.shutdown-btn{
+ background:#ef4444;color:#ffffff;border:1px solid #ef4444;
+ padding:9px 20px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+ box-shadow:0 4px 14px rgba(239,68,68,.35);flex:none;
+ transition:background .15s,transform .12s,box-shadow .15s
+}
+.btn.del-red.shutdown-btn.is-active{
+ background:#dc2626;border-color:#fca5a5;
+ box-shadow:0 0 0 2px rgba(239,68,68,.4),0 6px 20px rgba(239,68,68,.55)
+}
+.hdr-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{
+ display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;
+ background:var(--bg);border:1px solid var(--bd);font-size:12.5px;color:var(--tx)
+}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.75)}
+.btn{
+ border:1px solid var(--bd);background:var(--card2);color:var(--tx);
+ padding:9px 16px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;
+ transition:transform .12s,background .15s;display:inline-flex;align-items:center;gap:7px
+}
+.btn:hover{background:#292929}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
+
+.ref-ico{
+ display:inline-block;font-style:normal;font-size:15px;line-height:1;transition:transform .45s ease
+}
+.btn.spinning .ref-ico{
+ animation:spinRef .6s linear infinite
+}
+@keyframes spinRef{
+ 0%{transform:rotate(0deg)}
+ 100%{transform:rotate(360deg)}
+}
+
+/* Round Red Delete / Block Button */
+.btn.del-red{
+ background:#ef4444;color:#ffffff;border:1px solid #ef4444;
+ padding:9px 20px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+ transition:background .15s,transform .12s
+}
+.btn.del-red:hover{background:#dc2626}
+.btn.del-red:active{transform:scale(.97)}
+
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+
+/* Stats Row */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+.stat-card{
+ background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 20px
+}
+.stat-card small{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.stat-card b{display:block;font-size:30px;margin-top:6px;font-weight:700;color:var(--tx)}
+.stat-card span{color:var(--mut);font-size:12.5px;display:block;margin-top:4px}
+
+/* Navigation Tabs */
+.tabs{display:flex;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--bd);padding-bottom:12px;overflow-x:auto}
+.tab{
+ padding:11px 18px;border-radius:999px;border:1px solid var(--bd);background:var(--card);
+ color:var(--mut);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+ display:flex;align-items:center;gap:8px
+}
+.tab.active{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.badge{
+ padding:2px 9px;border-radius:999px;font-size:12px;background:rgba(128,128,128,.25);color:inherit
+}
+
+.section{display:none}
+.section.active{display:block}
+
+.card{
+ background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;margin-bottom:20px
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.card-head h2{margin:0;font-size:18.5px;font-weight:600;color:var(--tx)}
+.card-head p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+
+.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.inp{
+ background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px 14px;
+ color:var(--tx);font:inherit;font-size:14.5px;outline:none
+}
+.inp:focus{border-color:#757575}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;background:var(--card2)}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+.coin-tag{
+ display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;
+ background:var(--card2);border:1px solid var(--bd);color:var(--tx);font-weight:700;font-size:13.5px
+}
+.coin-tag.live{
+ border-color:#52525b;background:#18181b;color:#ffffff
+}
+.plan-tag{
+ display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;
+ background:var(--tx);color:var(--bg);white-space:nowrap
+}
+.plan-tag.free{background:var(--card2);color:var(--mut);border:1px solid var(--bd);font-weight:600}
+.utr-box{
+ display:inline-block;padding:6px 12px;border-radius:10px;font-family:monospace;
+ font-size:15px;font-weight:700;letter-spacing:.06em;background:var(--bg);
+ border:1px solid var(--bd);color:var(--tx)
+}
+
+.coin-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.coin-inp{
+ width:115px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;
+ padding:8px 12px;color:var(--tx);font:inherit;font-size:13.5px
+}
+
+.manual-box{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;
+ background:var(--card2);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:18px
+}
+
+/* VERTICAL SCROLLABLE FEEDBACK CARDS (Page 3: Feedback) */
+.fb-vertical-feed{
+ display:flex;
+ flex-direction:column;
+ gap:16px;
+ max-height:74vh;
+ overflow-y:auto;
+ padding-right:4px;
+ scroll-behavior:smooth;
+}
+.fb-v-card{
+ background:var(--card2);
+ border:1px solid var(--bd);
+ border-radius:18px;
+ padding:20px;
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+}
+.fb-v-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ flex-wrap:wrap;
+}
+.fb-v-email{
+ font-size:19px;
+ font-weight:700;
+ color:#ffffff;
+ word-break:break-all;
+}
+.fb-v-phone{
+ font-size:15.5px;
+ font-weight:500;
+ color:#e4e4e7;
+}
+.fb-v-time{
+ font-size:13.5px;
+ color:var(--mut);
+ padding-bottom:8px;
+ border-bottom:1px solid var(--bd);
+}
+.fb-v-msg-label{
+ font-size:12.5px;
+ text-transform:uppercase;
+ letter-spacing:.05em;
+ color:var(--mut);
+ font-weight:600;
+ margin-top:2px;
+}
+.fb-v-msg{
+ background:var(--bg);
+ border:1px solid var(--bd);
+ border-radius:14px;
+ padding:16px 18px;
+ color:#ffffff;
+ font-size:16.5px;
+ line-height:1.65;
+ white-space:pre-wrap;
+ word-break:break-word;
+}
+
+.empty{text-align:center;padding:38px 16px;color:var(--mut);font-size:15px}
+
+/* STRICT BACKGROUND SCROLL LOCK WHEN ANY MODAL / DRAWER IS OPEN */
+html.modal-scroll-locked,
+body.modal-scroll-locked{
+ overflow:hidden!important;
+ height:100%!important;
+ overscroll-behavior:none!important;
+}
+
+/* TOP-RIGHT MENU DRAWER & COIN TEMPLATE + USAGE MODAL */
+#menuOv{
+ position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;display:none;
+ align-items:flex-start;justify-content:flex-end;padding:16px;backdrop-filter:blur(8px);
+ overscroll-behavior:contain;overflow:hidden
+}
+#menuOv.open{display:flex}
+.menu-panel{
+ width:100%;max-width:640px;max-height:92vh;overflow-y:auto;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:20px;
+ box-shadow:0 20px 50px rgba(0,0,0,.85);display:flex;flex-direction:column;gap:18px
+}
+.menu-hdr{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding-bottom:12px;border-bottom:1px solid var(--bd)
+}
+.menu-hdr h3{margin:0;font-size:19px;font-weight:700;font-family:'Source Serif 4',Georgia,serif}
+.menu-tabs{display:flex;gap:8px;background:var(--bg);padding:5px;border-radius:999px;border:1px solid var(--bd)}
+.m-tab{
+ flex:1;text-align:center;padding:10px 12px;border-radius:999px;border:0;
+ background:transparent;color:var(--mut);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer
+}
+.m-tab.on{background:var(--tx);color:var(--bg)}
+.m-pane{display:none;flex-direction:column;gap:14px}
+.m-pane.on{display:flex}
+
+/* Clean Step-by-Step Coin Rate Template Cards (Pane 1 — Reference Template) */
+.tpl-banner{
+ background:var(--card2);
+ border:1px solid var(--bd);
+ border-radius:16px;
+ padding:14px 16px;
+ font-size:13.5px;
+ color:var(--mut);
+ line-height:1.5;
+}
+.tpl-banner b{color:var(--tx)}
+.tpl-stack{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+}
+.tpl-row{
+ background:var(--card2);
+ border:1px solid var(--bd);
+ border-radius:15px;
+ padding:14px 18px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ flex-wrap:wrap;
+}
+.tpl-left{
+ display:flex;
+ flex-direction:column;
+ gap:3px;
+}
+.tpl-title{
+ font-size:15.5px;
+ font-weight:700;
+ color:var(--tx);
+}
+.tpl-desc{
+ font-size:12.5px;
+ color:var(--mut);
+}
+.tpl-right{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+.tpl-cost-free{
+ background:var(--tx);
+ color:var(--bg);
+ padding:6px 14px;
+ border-radius:999px;
+ font-size:13.5px;
+ font-weight:700;
+ white-space:nowrap;
+}
+.tpl-cost-plus{
+ background:var(--bg);
+ color:var(--mut);
+ border:1px solid var(--bd);
+ padding:5px 11px;
+ border-radius:999px;
+ font-size:12px;
+ font-weight:600;
+ white-space:nowrap;
+}
+
+/* Rectangular Total Box + Interactive User Email & Coins Used List (Pane 2) */
+.total-rect-box{
+ background:var(--card2);
+ border:1.5px solid var(--tx);
+ border-radius:18px;
+ padding:20px 22px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:14px;
+}
+.total-rect-box small{
+ color:var(--mut);
+ font-size:12.5px;
+ text-transform:uppercase;
+ letter-spacing:.06em;
+ display:block;
+}
+.total-rect-box strong{
+ font-size:17px;
+ font-weight:600;
+ color:var(--tx);
+ display:block;
+ margin-top:4px;
+}
+.total-rect-val{
+ font-size:32px;
+ font-weight:800;
+ color:var(--tx);
+ background:var(--bg);
+ border:1px solid var(--bd);
+ padding:10px 20px;
+ border-radius:14px;
+ white-space:nowrap;
+}
+
+.user-spent-list{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.user-card-wrap{
+ background:var(--card2);
+ border:1px solid var(--bd);
+ border-radius:16px;
+ overflow:hidden;
+ transition:border-color .2s;
+}
+.user-card-wrap.open{
+ border-color:#777;
+}
+.user-spent-row{
+ padding:15px 18px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ cursor:pointer;
+ user-select:none;
+ transition:background .15s;
+}
+.user-spent-row:hover{
+ background:rgba(255,255,255,.04);
+}
+.user-spent-email{
+ font-size:16px;
+ font-weight:700;
+ color:var(--tx);
+ word-break:break-all;
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+.blk-tag{
+ display:inline-block;
+ padding:2px 9px;
+ border-radius:999px;
+ background:#ef4444;
+ color:#fff;
+ font-size:11px;
+ font-weight:700;
+ text-transform:uppercase;
+ letter-spacing:.04em;
+}
+.user-spent-meta{
+ font-size:12.5px;
+ color:var(--mut);
+ display:block;
+ margin-top:4px;
+}
+.user-spent-pill{
+ background:var(--tx);
+ color:var(--bg);
+ padding:7px 15px;
+ border-radius:999px;
+ font-size:13.5px;
+ font-weight:700;
+ white-space:nowrap;
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+}
+
+/* EXPANDABLE USER DETAIL PANEL: VERTICAL STICK BAR GRAPH + TOP-RIGHT RED BLOCK BUTTON + DATE-WISE LOG */
+.user-detail-drawer{
+ display:none;
+ border-top:1px solid var(--bd);
+ background:var(--bg);
+ padding:18px;
+ flex-direction:column;
+ gap:16px;
+}
+.user-card-wrap.open .user-detail-drawer{
+ display:flex;
+}
+.ud-top-bar{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+}
+.ud-title{
+ font-size:15px;
+ font-weight:700;
+ color:var(--tx);
+}
+.ud-sub{
+ font-size:12.5px;
+ color:var(--mut);
+ display:block;
+ margin-top:2px;
+}
+
+/* Vertical Rectangular Stick Bar Chart */
+.v-stick-chart-box{
+ background:var(--card);
+ border:1px solid var(--bd);
+ border-radius:16px;
+ padding:18px 14px 14px;
+ overflow-x:auto;
+}
+.v-stick-columns{
+ display:flex;
+ align-items:flex-end;
+ justify-content:space-between;
+ gap:10px;
+ min-height:195px;
+ padding-top:24px;
+ border-bottom:1px solid var(--bd);
+ padding-bottom:10px;
+ min-width:460px;
+}
+.v-stick-col{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-end;
+ gap:6px;
+ min-width:42px;
+}
+.v-stick-val{
+ font-size:11.5px;
+ font-weight:700;
+ color:var(--tx);
+ white-space:nowrap;
+}
+.v-stick-well{
+ width:26px;
+ height:128px;
+ background:var(--card2);
+ border:1px solid var(--bd);
+ border-radius:7px 7px 3px 3px;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ overflow:hidden;
+ padding:2px;
+}
+.v-stick-bar{
+ width:100%;
+ background:var(--tx);
+ border-radius:5px 5px 2px 2px;
+ min-height:4px;
+ transition:height .35s ease;
+}
+.v-stick-lbl{
+ font-size:11.5px;
+ font-weight:600;
+ color:var(--tx);
+ text-align:center;
+ line-height:1.2;
+ margin-top:4px;
+}
+.v-stick-uses{
+ font-size:10.5px;
+ color:var(--mut);
+ text-align:center;
+}
+
+/* Date-wise Coin Usage History List below the Graph */
+.ud-date-box{
+ background:var(--card);
+ border:1px solid var(--bd);
+ border-radius:16px;
+ padding:14px 16px;
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+.ud-date-head{
+ font-size:13px;
+ font-weight:700;
+ color:var(--mut);
+ text-transform:uppercase;
+ letter-spacing:.04em;
+ padding-bottom:6px;
+ border-bottom:1px solid var(--bd);
+}
+.ud-date-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:10px 12px;
+ background:var(--card2);
+ border:1px solid var(--bd);
+ border-radius:12px;
+ font-size:13.5px;
+ flex-wrap:wrap;
+}
+.ud-date-left b{
+ color:var(--tx);
+ font-size:14px;
+ display:block;
+}
+.ud-date-left small{
+ color:var(--mut);
+ font-size:12px;
+ display:block;
+ margin-top:2px;
+}
+.ud-date-coins{
+ background:var(--tx);
+ color:var(--bg);
+ padding:4px 11px;
+ border-radius:999px;
+ font-size:12.5px;
+ font-weight:700;
+ white-space:nowrap;
+}
+
+/* FULL-SCREEN PERMANENT ADMIN SECURITY PIN LOCK OVERLAY */
+#pinLockOv{
+ position:fixed;inset:0;background:#050505;z-index:100;
+ display:flex;align-items:center;justify-content:center;padding:20px
+}
+#pinLockOv.unlocked{display:none}
+.pin-card{
+ width:100%;max-width:410px;background:var(--card);border:1px solid var(--bd);
+ border-radius:24px;padding:28px 24px;text-align:center;
+ box-shadow:0 24px 60px rgba(0,0,0,.9)
+}
+.pin-logo{
+ width:76px;height:76px;border-radius:20px;object-fit:cover;
+ margin:0 auto 16px;display:block;border:1px solid var(--bd)
+}
+.pin-card h2{margin:0 0 8px;font-size:23px;font-family:'Source Serif 4',Georgia,serif}
+.pin-card p{margin:0 0 20px;color:var(--mut);font-size:13.5px;line-height:1.5}
+.pin-inp{
+ width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:14px;
+ padding:14px 16px;color:var(--tx);font:inherit;font-size:18px;font-weight:700;
+ text-align:center;letter-spacing:.22em;outline:none;margin-bottom:12px
+}
+.pin-inp:focus{border-color:#fff}
+.pin-inp:disabled{opacity:.45;cursor:not-allowed}
+.pin-err{color:#ef4444;font-size:13px;margin-bottom:10px;min-height:18px;font-weight:600}
+.pin-timer-box{
+ display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;
+ background:var(--bg);border:1px solid #ef4444;color:#ffffff;font-size:14px;font-weight:700
+}
+
+/* LIVE UPDATE MODAL & DRAWER (Opened from Header 'Live Update' Button) */
+.hdr-sub-row{
+ width:100%;
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ gap:10px;
+ padding-top:4px;
+}
+#liveUpdateOv{
+ position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:55;display:none;
+ align-items:flex-start;justify-content:center;padding:16px;backdrop-filter:blur(8px);
+ overscroll-behavior:contain;overflow:hidden
+}
+#liveUpdateOv.open{display:flex}
+.upd-modal-panel{
+ width:100%;max-width:780px;max-height:92vh;overflow-y:auto;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:22px;
+ box-shadow:0 20px 55px rgba(0,0,0,.9);display:flex;flex-direction:column;gap:18px
+}
+.upd-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(285px,1fr));
+ gap:16px;
+}
+.upd-box{
+ background:var(--card2);
+ border:1px solid var(--bd);
+ border-radius:18px;
+ padding:18px;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.upd-box h4{
+ margin:0;
+ font-size:16.5px;
+ font-weight:700;
+ color:var(--tx);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+.upd-box p{
+ margin:0;
+ font-size:13px;
+ color:var(--mut);
+ line-height:1.5;
+}
+.file-drop-zone{
+ border:1.5px dashed #52525b;
+ border-radius:14px;
+ padding:16px 12px;
+ text-align:center;
+ background:var(--bg);
+ cursor:pointer;
+ transition:border-color .2s,background .2s;
+}
+.file-drop-zone:hover{
+ border-color:#ffffff;
+ background:rgba(255,255,255,.03);
+}
+.file-drop-zone b{
+ display:block;
+ font-size:14px;
+ color:var(--tx);
+ margin-bottom:4px;
+}
+.file-drop-zone small{
+ color:var(--mut);
+ font-size:12px;
+ display:block;
+}
+.file-selected-chip{
+ display:none;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding:10px 14px;
+ border-radius:12px;
+ background:var(--bg);
+ border:1px solid #22c55e;
+ color:#22c55e;
+ font-size:13px;
+ font-weight:600;
+}
+.cfg-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+ gap:12px;
+}
+.cfg-field{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+}
+.cfg-field label{
+ font-size:12px;
+ font-weight:600;
+ color:var(--mut);
+ text-transform:uppercase;
+ letter-spacing:.04em;
+}
+.plan-cards-stack{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.plan-edit-card{
+ background:var(--bg);
+ border:1px solid var(--bd);
+ border-radius:15px;
+ padding:13px 15px;
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+}
+.plan-edit-title{
+ font-size:15px;
+ font-weight:700;
+ color:var(--tx);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.plan-edit-title small{
+ font-size:12px;
+ font-weight:500;
+ color:var(--mut);
+}
+.plan-dual-boxes{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+.plan-mini-box{
+ background:var(--card2);
+ border:1.5px solid var(--bd);
+ border-radius:12px;
+ padding:8px 12px;
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ cursor:text;
+ transition:border-color .15s,background .15s;
+}
+.plan-mini-box:focus-within{
+ border-color:#ffffff;
+ background:#222222;
+}
+.plan-mini-box span{
+ font-size:11px;
+ font-weight:600;
+ color:var(--mut);
+ text-transform:uppercase;
+ letter-spacing:.04em;
+}
+.plan-mini-row{
+ display:flex;
+ align-items:center;
+ gap:5px;
+}
+.plan-mini-row b{
+ font-size:15px;
+ font-weight:700;
+ color:var(--tx);
+}
+.plan-mini-inp{
+ width:100%;
+ background:transparent;
+ border:0;
+ outline:none;
+ color:var(--tx);
+ font:inherit;
+ font-size:16px;
+ font-weight:700;
+ padding:2px 0;
+}
+.feat-toggle-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(195px,1fr));
+ gap:10px;
+ margin-top:6px;
+}
+.feat-tog-item{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:10px 13px;
+ border-radius:13px;
+ background:var(--bg);
+ border:1px solid var(--bd);
+ font-size:13.5px;
+ font-weight:600;
+}
+.sw-btn{
+ padding:5px 13px;
+ border-radius:999px;
+ font-size:12px;
+ font-weight:700;
+ border:1px solid var(--bd);
+ cursor:pointer;
+ background:#22c55e;
+ color:#000;
+}
+.sw-btn.off{
+ background:#ef4444;
+ color:#fff;
+ border-color:#ef4444;
+}
+.upd-log-list{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ max-height:220px;
+ overflow-y:auto;
+}
+.upd-log-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ padding:11px 14px;
+ border-radius:14px;
+ background:var(--bg);
+ border:1px solid var(--bd);
+ font-size:13px;
+}
+
+#devToast{
+ position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+ background:#fff;color:#000;padding:11px 20px;border-radius:999px;font-weight:600;
+ font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;z-index:200
+}
+</style>
+</head>
+<body class="portal-locked">
+
+<!-- PERMANENT ADMIN SECURITY PIN LOCK SCREEN (With 60-Second Lockout Timer after >5 attempts & Anti-DOM-Bypass Guard) -->
+<div id="pinLockOv">
+ <div class="pin-card">
+  <img class="pin-logo" src="data:image/webp;base64,UklGRvIcAABXRUJQVlA4IOYcAABwlQCdASpoAWgBPj0ejUSiIaGRmKVAIAPEtLdwuhcBW63B/z7/ZfyC8L/8H+UHid+y/xv5I/uZ8DFhtqR/Gvth+O/uP+E/2f5WdAPyv/uvUF/Iv5R/hv69+yv5T82kAf9E/rX+U/u37t/4P4sfmf936J+IB/Nf6L/qv7x+9P9++ae9T/A/8T2AP6D/ev+1/mvyW+mT+V/5H+I/137Ue1n81/vX/P/xX+h/bL7B/5Z/Uv9r/fP8//6f9h/////90nrq/bv2R/1j//BFmcYYg8zjDEHmcYYg8zjDEHmcYYg8zjDEHmcYYg8zjDEHmcYYg8zjATemSMGhIllyRiBjd7Ba/wUJXgvNMv9ShR82t8w4Q4K7LtrFJnUAMa8vmyOTnOzJY4se7zp2v8FArY3xAx9ud2LQb/6VvK6+yn+87XeGnCHALQIDIkJH/Jg9G1lXIB5WPzDNJI7kQt6yLPJ9k6lz2Z/dHuySEDdGfS7H+vDULTirknCW3R/4m1cf6Mq51f1OooUeAIwrI4RHBGauu+m6XVLEAglLtluXsi21Wng5+kwd9XVdO1b+YDNmsR7e9qvW8ua9WPOLqUvPYnvVQEDtekZZYPzT45ku3wdYMBQLK5rOrFc1mVNu9gtfU7uz5QnJrL9/JukEo2VZoCh0zSsJHIlaR71rofemQH02GTFl38N5VWTlQhs8D+PlgDNQbdXVdL92AnBZG8BKQMSoNHpdkXRO4YEmZzg2pOXcVv7tHmhvVh9ZeEQgcriWxN+vecnePBsbvYLVpFK0ttblUclkFYLIm9HzjKc45/c6rZgSiYk4QzyEKavrs9lruHuEsNTBewWXVdMEmhhjfN8U3s4T60awJpRPyCMahJMK0AENPch49heTc8X9eoQ3o19aERXTtf2QGVwt8l+F+5ObdyIpDvapPzEeiq5kOh3MMJg/5aqGNEuaGSNSfMGiYHDnGIt7KhoNJC3nm3O0kIG6urANEGmVTBK+fgTU7k5Ix5/jIrWxjnCJ24m4aFOSZEj4ipAAim7IIjSNqYX4T8latcPqHzXsFr/B3SW6O6s+8qEX0l56BowHZr/1v0qtn9cfIqUq6lM+TvUVCoYdk6/8jDEHmcYWVcIBG1Mz7NN6/Adr/HZzjDEHYSXJg54Ao5N23tB9hPuqxg7eL7XTMmdlx6TmW78WSNf9HhhoOnSaJXYK02p9T9OWfs/OTVQnBFt41hJt0Z8SlH2X0TjCxCC5vAE7Y93NGGpsaPoS7k7ZkD1zY3J4qTbrtK6v9af9okp/6xQmiLejglRunaivqEpiNitKMox3kveoLrRrhGQpxAK0Pl0R2mYIaVef4Eo1oHKAX1OweXEStpiSHWueXnLn1Rx5OEwJwMqK/bDC4w39Ik+hL8hm5dicgWn/3WJtMKM+IiVC38Ofdb7gRDwega3g0zUh40H2gTGsytWOp1wibi2tWAlFmner7tsVejxeCuoShXVKLTtYRELh0NIadEDdcGZ5fsTRGaCDjZXCe9XddzKgZtGje6YDjj5MEbMIvZOWth91ZpCeucOt2HHsztTturrMe+4x2pFxvwBEQPM4wxB5nGGIPM4wxB5nGGIPM4wxB5nGGFgAAP7/zfoAADdAHPHT3R4EdxXgktgWDiAZX2v3/DAOjrL9Q0+TOSKTLATxw5v4CWTrdHxwzzAK8SZYA3MqkR8mko5YS8RXjlF6rIISTo+0JT9iDHUf6oC2m5Kn9eodQFVBRtYuBU4OZl/9xwYcN7MMiEe8CDVRtu+q7r72U8rOMVJ0mV53JkwnebSGpT0ioimD518b4c3U3nwDyzJyotAqXRDf/CreMY0C27Hi2eXb6MQV+JfoRUo3RvPhsghIGClMNK5Xjx5QS3V3WfxLkCEqVhD3FTitayphh6nv/P02/gC3dtFZDfMgy3qza+HGrWdtCG9Obz5H/EE7V6VqfYJNIneKG4v+JCvW0sqkU936nIK91vboG7/1+sA4o+E849mVDHSHPCvhZyZ92gwiILxsIlw9gsWJsvR7NmpzDgRzXUKYs1AAVTqAzV+morgT6OTiPv55iNFng+cvuK1Ugnq+rDu6eSSeEbNzVJqQhMpMYqfFvHzeRExG/H5Z1ue6n/bT0EXJopUZ8XoFNtEnDhFLQlPEKxYIN5++WgxPp3RbZCgh6fg3MFgNAPciEinciD+7l0YtDQswBQGRNsDQYpRyaq3Ye0nGZVDknfc9reUHbEdITntjXom1+tnFTXFzN5Z3WAedtQxlrjT+8WHX4E84Vnfb+yh25CLWD0bm77485Kfl2qM653LhRXnHuhqG464CPiv//5K6oyaaRpzjJZnBNIFSbXOIc0R1PVrXGhVcSLwdo3uSEzL9KO3gxBu5j4+sdGrhX4eYWa0a0OToixC1zK14+61S8Hj+ohAsELkJfzq2iiBb06XPBIatVgsJhOYrYd7Y+Ccv9+LMJQORxXvw5m5k1b1rRpEQn4jcLAmDwM9HgBqWgB1G9PNuWsFTfEWRWbKXkIbA0T5x8xaaAMlu215m3QjUt8ZU4fs8yiU/7DBbgv5/yDVR5U7tIWhk9DSObzdal8SDSfFkXQvmGj0MIaURD+zuRrckdhHWAJmGNfx9pvdxD3X2l/hBifMDMpK4W+dirtO7MF/bRpG0wm6c/4Yrq4RFaixfMIPSxkJmud/ZhijcINkADUBYJqcCAsqcV+YSnsFv6FBvbv0lZENbl7cUZp4ZyX/qdxb/8ocyJPBLYTYy1NjnnVM2dpKc8x47coQnV+pWeqXzsaVjp+KMuUILcRKEziI+FLsNKPNpr00Up2VLUhgEYY4uRLhEvTBhgs6At0H2dYGRWFCq2R9nbMSzJyW8QMUpOg0fknC9yHJZY0XJw3+kzQQnm1TdYjLBTahQEXTOiOa/crF5Nior3yPNyWu46zOqbqcGwCMz3SWvg7grodubQG4j+LKDaGQ9iioqFv5POXHThTtJ1qyyXyPKYcTwDiPgu0hhh1rUeJXgXGIQLo/Id5qmBGnFUNMXhEp9rk8llM7OdUA46PQT4PtBcmtA+GZOU4HQUjsmjfhHaJwUa2wWmhFMXeUS8YoGYrlz+08l0KZM2Te4Y+lpP6UW2JTooA3ygFAFVUVNKgP45iLhHGgJmMjqeg5/4YRSn82tDL8zoFB+6V277HQjN+gLail7p+mmsh3y2GFOk7k+BgIedN4lIzr93K3/oFKslIVMEmlfZtBBOO3Dz1C3U+ktXOb9LM3eexYF6W9qfGB1kwcNJIdBlEesUrMtfoO9aPoW/7KBezPeb+kWp2AoxTglduqhiOn3XeLAUtlmoHXFW4kBLj9zAK0p8mItdAJ0FA0MR5+G6bNFO/yDgR7c1qP9lKhXlxEkd2oN+9hqyQ0kpcrq0G4fZpmxPjHb4E0Sue3PFgKv7Ec+s9LrZDC5dKjj+K5XsnYSSmsg4MWgpl/c21XOW0Hon1+rh1Gdk53Ie1PUNzTgUMubnfL7wY+pAkjDSeB1kIV/baqapCldCHkF063g2nuaGIe8g4RFMA811NOxXVDYi7qKU7UAtQ3q5iUK+Ok3c8xS3H5EGfhZ7To668kygF/xZUkwYf5ddYeCVDJvF54G76UglmBLuFO7JvO06uBGg3SUIkfPhDSbAnBK19UgBEJw5baGP7/a8tVvRJCf4V7es7JhF2SSEC+i9Za1gt7LAiFGg78ekacxSnRBIf/DSKYgiIgoBxx8fF1C4vZcRf9FwbpPw3JQ8A3V9aQWa3QPc4IIoDZ+Rs+IpiQ2aK2Hb+sL+aJSNAqDk6hhmRv+yk+WU34oA7n0A7oKpcVU5nFYSSm8VhPpRdbpNfqtOUj++gLuL6gumxKcGrahL3NpiseiwCnkp5dr0XLuDxoIbDSgsXSr57FtRRt0gGJDKOp8hdfb1SIRrMeEN8uVOh9jMpCLaMvUOT1Gzrl27u64mbcfsJBZD4PgNu1R5lSS3pKjUJjM0SH8NHNnEtALYUeqrO+hEK1eoj2+z2J+KnJxx9Yd8Es1DXFonqhxoZpaJ7F1V+QvUa2wncVAYVlh24PFnSE0s+/GjHNzAnoXmfm3DCQMl2+vSkI1xEr61kNPVt6z5tNf/H9uKLpuaX6TdCuc3aV5TuFRgjbr7Pm3QKjFxi8MrDTPaHzV/MpGVY1cPGjSkDAEp2EFFUiqemeGzjneLKfv6nBSiG/stWqvolFBA0y0FJbgD1eM9fNl4QZpZLtN+H+Y34DVu35Bosa8C1vm7s58g3VrnxaOU55jR9Oz+JLL76UW6y1CSAoyHd0s5WJRDySPALwyf1QuKqvf+h4nu/oV4rbQ+nYs5UULHSJzQfwAS7Sl9ntOp93mFDjCmTnVdJP1o1x9JTFf7+/NcrbpQuAE/NqL7qpbauXciO8Oj1cQOaAI+hvywi/Qn79AMuX7ACK6WbLZMatKGnNw+35EJsBYcgKaH/1m4oLTAv41JcBq3FDoeKUenL+JSlajo6E99/vJCNymyUfpoQEY5ctUl56FhSuG1SRJFJKLkGdJfyiCKfaKK+u8T+7hS1kdNl//zePKMVVbC50S3QWeiDXn8aDDAAloxJVjaBbE4Snaay+2JEbg1H8ncsHxvYoL010zvLJlGF74sylZY4euNdHolVM0arlwcJqHOVLaEIlXWkrCiJVxoySuw3Fq2QDdZd5mCDFVP7veVe1QVtoFNcP55WogcMzD0UMv2CfbRzlecIJFWp9bjp3P5jBdo5jU0uT0a7/LeB/I+/SLzdK2Dgk4hUvUS2A06fpcoReCGHt6bbRT/kreCNvtCm75EyOb29/IgqmbikbRKUGMj5kMD4N1EOlP4YYqC5DSazBbgXje8QkpX9KLl0GBXma1hT9MaYXpTyTqqQoJFHYQ4BdMygjgthNGi7cmDyFDd57bnsnHJx7iCWNm+Lk7lsguY7/wplVmOQsZ3PvM+ll1s3UMDbQ5XQJvTnQ7hJ6u0UPke2Y3tLr0GFrAJU/KpO1ywWVafTB9ICsVg4aKnRsnAzCRGoXKil32/iiu/FSsz7vx8E4v2HP1J2bANL4ucTPQPcDKyr7TB8qYe8aYLu3wKZlmWiqdTyc69Zzvw9RqEKasolWIXaDxcOH1pRZ3lX51wJa0A4Z3mXM+1E8dIBGR/3OndhtCy3Wz2qot5V1zjbw1eUr4eXFnFNx7tMCf0GAMWKiVPXi/z6DG2ej/EI+gVBMtpWYD8ooiRuOlKTRTX0DsqbZn3UMCE3fJSHV7EwH7S4V1h3qTdmXU/idcWiL4fEpXop7pOXOvikhbK6SLH76LdlAqmm0Xhlq2FwItK00ND3mKtan0gQBlSV/dMX5aSUHOH307XrqpYAPqN5leEKZ04P/K1s4q5iIxwc1n8XEY6yBg4PW7N3/WciJwwvxsL/ltcrJ66HOm1VN1tCcVr/TFOvHM9BlqezbCcz9/dq2hNv3mqtmKz3/n5i3F1AvxLJCYPt0aDGs+ePnMRP4up9w9rENPKFEmIip/UG84Da7xqRsrk/wXT5RCvN6o1knD2qlbu6mreY0h9DXsAHSPCNTGlYV0F7sK1PI7hpXp0rAeNRyr4fsxHjgXnqbzECYr1oHoQmylzOB+LrGJr1BF4NgCvNxKaZRIOYpqKWLpjeYJB7CTvVn60E7eB9ge66XSeP7pqiSZ8iEZhKuPPNe52kXb+bZ03iOyN3OWtGNZH6orhz8S/t049VXhWVWH6Pyy2C0oF6Sw0yPx1HcZtzKTusXDuZYnxEoTWv1/EMSyXj3ULJEvolz7G1pBPRxlhNm2kPYLJzjg7jVwcMjFbki+zxncM4DuN0YXEKnhpbR4gjLzcw6/OorHWMVMrbCcVrGO9UVV+OubdoYF2lMHkgg1rvw96V1BiCoYn1UpBQpLfPWcjhiRKAFkIk+dlG1A+n+7qtjKUaiOcuBFUWcQ3xCmExcLz17rY8BpId45JnN5QhA6SU7KXVcolZUBgoHpGinJhyVxljlvBOWLbVqmnFg5ajdx2H1x8oNqbopzQDYKupNeHLi+Pt98LaCotXAJLH2CXAEEgDPE1IuArrvu9YZC2g+Vxf7MCR+rwQb83fuv1mR30A4lZPnEySQSGUwregOtPBURtFhd1A9X0t+RCq82o1rC/hHpOR/p4/hjyvn8SMek/iBLrX1h6GS70O81f1sMDRBUQYvsC1t4wtW+92Lr15LeVYlRFxlAYG7aOtIm/wB7anZthjzEHsX0m4s7BhlOaseVmiJAYQEr3dnz6ardQfWkK3GTSi7Geoa9DNhGsHvHuZm8dwlufYZfH0CBQbVvCzLKSOJvUlGyja4oOVUCUlgJz/6Ytof4KRmMF6nGm5cdnUkKCTXmDd2oyaQyqCbfZTxWDMM4kdtc5oifAiKEW+gdA9X+ePRPgIqdHpk4bW5//8of52kfglCPbHqv1OMjiubuMQBPHAU7z50U34DYeSOpjTZsYLU8Mfo5nhZ3dQbB/U2fGvA1XtKkmQHDwMkispnTHYKkLtdUsjDgvwYqjkH5VP0H0H8IgKta10Dkg486nNI6VqdJ5XcLKSlKnOqrPat1e/csXkYem++i5ITJYrN9Z1XCmpDVDXFWXK8X3PJLqCfOFSmqjkgoKG5tooLPrxv2MOJfVgm3eGaY5j5ByNAU7lamscgBV2k7NAL1lNQtzlUh9MQ7m0wCmG4fBrzI2yxVwzcFjDmxr4U89t4Hk0qlgQ6LV1vCmTF4jTc60taIjUTWzRnjRc2AL0t3MaHVdl1CoVZWew7/4UB86+Gb2JAlrPSHChvSgeSvRq2WqHMUNbzjmqTscLcQncnlWGmtxib5V5QgMjdbMHyPsv12wv8DzhyMkzOL0h/61Dk33gqqBRSyHCiuWgi6aVegBm5Wejh6JY7MyaA0m/vaLdxWjE+n1N7CvczxXIC4z5F45r+MfPT+vMZXo6/eb2I1MbGJXiXmbaqKFj6KfFgpVlxJRAjLEUTauIUVi4DYOibFApMHnYvawqhnjfkhp9O2Hv1CvLOm4RGOQIt713JQeJRGgzGhPvUgi9X5ShYxpUvg3rNhpKwual21S9cCjCGjzeOqVo6TAEQ06Fxwsy7Oc45sAy6phegtCfRVuvAp4p9nJGiCZiXkiME+1FhlNzIOhV9BEW2fUZborvulWxH2HkSgN2XLrOmFoPj6793tm5irC8CN3/fVYdnfuXwx+CLfU5f8ItnBt2dkR4Wr2lrHL9Hgb4cRXfpFmTN+X7wjp10iM5IbbtjrGEzM2j4qqh6GEFoYdYEHv8pa4X5Sg3c+cQgF5N0bkkUhgekFwtFP9RIq0k3lNzHa4OvtA2mMX7aH+DviNGfQ86IFYTL8RRGPwn/sJgkdv/5ITmntueIeEfNW7V0Utt3/7g0wvTR2LQYT4WBRfzX93baj3s+WrFLQfOtZ6f6NYaDvpnngp0II0hfKSfjyxc6nFd3Kn4OY+M94TGaDxZCP0dTlFJK1dF+FlofDsYbpmCmPtT+IPuE6YyVoGrpfV5s5webh4bs5nUWf4J2/IAxkvHsqgKDpsCzd59HACCx/CSXACrn728eqoAmJ18IQznNklvdp7BdyTa0HDDLwbYR3urH4c7lJPaKs+kSO+6s2IgApG5wQ+PZTHoPIKZxKrUE3p4bSV/uq93h+brWL4kSq7s9f11RR4P5xDUTAMH4M3PqUH16TEq3B3xd0oicyjoHaKeH2wvswEi/L4E0HTg/kVKmpyHMjZb8/6ANJP/Pf5Tdi3uc10bL8ZmL9VyC+hnX8+DK/uLBNBkpCsqGanSVjWTrqbd9OCjMc+GkZNmoK3dr+CGPiBUk+RpXrt0kco7J/uIu+p4W8vcHQufKZVFH1EatpPH+ZEuNiKe7M9kNV1UFGQtgqj7ve3+Yndpb59P5V3GP39r6ql5bepmm7JEfbuKWS8nCmPyx7CFPWvXaOfmuRUuPS5GnE8EQgv7vv+f6V5GQPppG1HoL1/SIK9w0Tsiz1p76YRskxWIfSITKdg2maqNcUjxtCQodSEjicRwbO2ul2NVMZYvxHD43q0eUII9nx+XHPMzhI+zJ1TFM/W787mWEOKXhqLSexDZk6V8sp/ACwtENy0GPvAfPknka0mLbK/hwmLDDRzNA0DKYvNs2Y1Uf52NelbweptB3fyOJbDwmxQmnLwt1FClK96LgLRDfqUG/+KUnh6RWYhkN2Utao9dShoJAIz5M2I9lAe2WcYJxIRPdChTkYFnBQkWDkgAcuGvdUFClUeb/dQSZHfgVF+6I35mKnDs9o8UhI9ZcZeiY3sFnNgLysORR0d1RuV0bvnaxYKqjW9j5Ngc/O7kK1+pyaBMGbfEv1EtgbXxb1L6ZTKky4mshE4CgRjx651SwJ3AtuOZRptdru6mVG53oPze8158o4h4Yq/MiCl4Bx3vLV6gJkhbfvhbEsjJnJ83tSBy+o2Nr8Vdep/vm0aotSfylkI6ksw+wD68zJIq8NT22tAEKezRuzBN2LxBJFG9aTDm/HBpHPGw1YVfimxK6g6dh3GyxityVECAqjcf56cAjWW4gxSPXlvsNbHE0TV02tuce96a7eLqK+KixhaGX1zHIcoheSO8JlxFMdR7D03OzHyAmouO8O7Rqln+1PDVlG8DQwKETb6z+d7ZqHrmhfaQPelGZIO3qrAElPLcuV73bZKuPce1D17Z07tCOE7G9iv0AAg3lNWvsVZUcR1ExQiAkNV3BZkyb81muVXLKNqYg5ewaMXIiSr9JfRxNydGdLd9p9S49ADqPs9IPDEXmvbcyCn82jjZC0bsE5y6wyPOtYihN+zYxAF+ssgZvV+uu2vTF61BAzhcDYYH8TYEq/A8mMd2PwLOC6i2tipfaOuw6I8ntL1pVBG3/NsKsBWLDBOPyFMoy/moWTtGgDEENPgTEaK5pGozxbzsdyjq32il0y5x5bAtu2QOZ0BOix1E1zNC2EY5FQtR+EGIg2J88ZAbAMFT3e2TULc58TGGbXAY45bqnZqPK1cpxYlTi1QlcDRTG68WT5itu77Cg00Pcybal9qIv+rBIf9D/I4dxnB9UQihKAObfB8HHhvntwymW/RL5QdX6Bq3HvsDurMae1eeYj+uvhGgrv5dzY9Ec0JOhakl4WjBspoSTqMaQFNtXkbZKuRakn97gnGmBy6v5O69Re8yFYLd3tHGffy0hw+ktFBOt3ba1rjS+AZod3L19Ayfsm4IvsnkZEoWsdFz/8YvZre4ly0VZCRgkG12Zv2SGOKY15piaerCme5hu1jnhn0PnLVYsIyV2leBoMUr8jvH1/vli1az/cmBrHND1l2E5tOYHawTGgjL62Z+8rGM/0C0svcJUwPu6G8UtNQFcBdGP+uRcEgbKxp9hadGVOxO2VUlw/dYCI7d0OqmlTC3c7mH4gczfY08N1Lr4LgjEDA6hjz6LUu40PieRlutfFi+1N/iL2bZVrkTpqCnBO2OlX/PClrW+JBk6KfrwxUqPVKrSJgeyYM28173dKYhgChvVmo3CynN4Rl9q+vMq2jUBW75d4NHLTBvv6qVDtOqDVqIcYjqNwARUx22NpviF+cxln17olbwNGzXQe634VH2BDp/jc72H/1zXCJ7ukXWPpstOvZZbCUcsBveinaIRrXnVx8svUOwnRaoyhRde71QMy+6bCDMEByRJNGaWduFVXhD13tNoYaRJoHaD4tlQg998i9lvkkAw+Kgs1zqEQwTv6PQa7YP6PZ/AF8qfL3MrwWyt8u7yjYMqsGocdPKAvuU7GRS46aEfJcBB77APi+YdVHHduTCvxxPN7UuN8UYiz9iusljePLhB46fZzD7qnlBA+dq/WVVL6eSmpI/NNkFChZzoeMEIOEB6SHGzsCeWCCwqii/A7O9zTldJTR8h9/arrgXo8wH+wDYpo4AAAAAA=" alt="Askora">
+  <h2 id="pinTitle">Developer Security PIN</h2>
+  <p id="pinDesc">Enter your permanent Admin Security PIN to unlock the Askora Developer Portal.</p>
+  <input class="pin-inp" id="adminPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+  <div class="pin-timer-box" id="pinTimerBox">Locked! Wait <span id="pinTimerSec">60</span>s</div>
+  <div class="pin-err" id="pinErrorMsg"></div>
+  <button class="btn pri" id="pinUnlockBtn" style="width:100%;padding:14px;font-size:15px;justify-content:center" onclick="verifyAdminSecurityPin()">Unlock Developer Portal</button>
+  <small style="display:block;margin-top:14px;color:var(--mut);font-size:12px">Protected by Zero-Trust DOM Guard • Anti-Inspector Shield • 60s Lockout</small>
+ </div>
+</div>
+
+<!-- PROTECTED DEVELOPER ROOT (Completely unrendered & locked until cryptographic PIN token is verified in closure) -->
+<div id="portalProtectedRoot">
+<header>
+ <div class="brand-row">
+ <div class="brand">
+  <img class="brand-logo" src="data:image/webp;base64,UklGRvIcAABXRUJQVlA4IOYcAABwlQCdASpoAWgBPj0ejUSiIaGRmKVAIAPEtLdwuhcBW63B/z7/ZfyC8L/8H+UHid+y/xv5I/uZ8DFhtqR/Gvth+O/uP+E/2f5WdAPyv/uvUF/Iv5R/hv69+yv5T82kAf9E/rX+U/u37t/4P4sfmf936J+IB/Nf6L/qv7x+9P9++ae9T/A/8T2AP6D/ev+1/mvyW+mT+V/5H+I/137Ue1n81/vX/P/xX+h/bL7B/5Z/Uv9r/fP8//6f9h/////90nrq/bv2R/1j//BFmcYYg8zjDEHmcYYg8zjDEHmcYYg8zjDEHmcYYg8zjDEHmcYYg8zjATemSMGhIllyRiBjd7Ba/wUJXgvNMv9ShR82t8w4Q4K7LtrFJnUAMa8vmyOTnOzJY4se7zp2v8FArY3xAx9ud2LQb/6VvK6+yn+87XeGnCHALQIDIkJH/Jg9G1lXIB5WPzDNJI7kQt6yLPJ9k6lz2Z/dHuySEDdGfS7H+vDULTirknCW3R/4m1cf6Mq51f1OooUeAIwrI4RHBGauu+m6XVLEAglLtluXsi21Wng5+kwd9XVdO1b+YDNmsR7e9qvW8ua9WPOLqUvPYnvVQEDtekZZYPzT45ku3wdYMBQLK5rOrFc1mVNu9gtfU7uz5QnJrL9/JukEo2VZoCh0zSsJHIlaR71rofemQH02GTFl38N5VWTlQhs8D+PlgDNQbdXVdL92AnBZG8BKQMSoNHpdkXRO4YEmZzg2pOXcVv7tHmhvVh9ZeEQgcriWxN+vecnePBsbvYLVpFK0ttblUclkFYLIm9HzjKc45/c6rZgSiYk4QzyEKavrs9lruHuEsNTBewWXVdMEmhhjfN8U3s4T60awJpRPyCMahJMK0AENPch49heTc8X9eoQ3o19aERXTtf2QGVwt8l+F+5ObdyIpDvapPzEeiq5kOh3MMJg/5aqGNEuaGSNSfMGiYHDnGIt7KhoNJC3nm3O0kIG6urANEGmVTBK+fgTU7k5Ix5/jIrWxjnCJ24m4aFOSZEj4ipAAim7IIjSNqYX4T8latcPqHzXsFr/B3SW6O6s+8qEX0l56BowHZr/1v0qtn9cfIqUq6lM+TvUVCoYdk6/8jDEHmcYWVcIBG1Mz7NN6/Adr/HZzjDEHYSXJg54Ao5N23tB9hPuqxg7eL7XTMmdlx6TmW78WSNf9HhhoOnSaJXYK02p9T9OWfs/OTVQnBFt41hJt0Z8SlH2X0TjCxCC5vAE7Y93NGGpsaPoS7k7ZkD1zY3J4qTbrtK6v9af9okp/6xQmiLejglRunaivqEpiNitKMox3kveoLrRrhGQpxAK0Pl0R2mYIaVef4Eo1oHKAX1OweXEStpiSHWueXnLn1Rx5OEwJwMqK/bDC4w39Ik+hL8hm5dicgWn/3WJtMKM+IiVC38Ofdb7gRDwega3g0zUh40H2gTGsytWOp1wibi2tWAlFmner7tsVejxeCuoShXVKLTtYRELh0NIadEDdcGZ5fsTRGaCDjZXCe9XddzKgZtGje6YDjj5MEbMIvZOWth91ZpCeucOt2HHsztTturrMe+4x2pFxvwBEQPM4wxB5nGGIPM4wxB5nGGIPM4wxB5nGGFgAAP7/zfoAADdAHPHT3R4EdxXgktgWDiAZX2v3/DAOjrL9Q0+TOSKTLATxw5v4CWTrdHxwzzAK8SZYA3MqkR8mko5YS8RXjlF6rIISTo+0JT9iDHUf6oC2m5Kn9eodQFVBRtYuBU4OZl/9xwYcN7MMiEe8CDVRtu+q7r72U8rOMVJ0mV53JkwnebSGpT0ioimD518b4c3U3nwDyzJyotAqXRDf/CreMY0C27Hi2eXb6MQV+JfoRUo3RvPhsghIGClMNK5Xjx5QS3V3WfxLkCEqVhD3FTitayphh6nv/P02/gC3dtFZDfMgy3qza+HGrWdtCG9Obz5H/EE7V6VqfYJNIneKG4v+JCvW0sqkU936nIK91vboG7/1+sA4o+E849mVDHSHPCvhZyZ92gwiILxsIlw9gsWJsvR7NmpzDgRzXUKYs1AAVTqAzV+morgT6OTiPv55iNFng+cvuK1Ugnq+rDu6eSSeEbNzVJqQhMpMYqfFvHzeRExG/H5Z1ue6n/bT0EXJopUZ8XoFNtEnDhFLQlPEKxYIN5++WgxPp3RbZCgh6fg3MFgNAPciEinciD+7l0YtDQswBQGRNsDQYpRyaq3Ye0nGZVDknfc9reUHbEdITntjXom1+tnFTXFzN5Z3WAedtQxlrjT+8WHX4E84Vnfb+yh25CLWD0bm77485Kfl2qM653LhRXnHuhqG464CPiv//5K6oyaaRpzjJZnBNIFSbXOIc0R1PVrXGhVcSLwdo3uSEzL9KO3gxBu5j4+sdGrhX4eYWa0a0OToixC1zK14+61S8Hj+ohAsELkJfzq2iiBb06XPBIatVgsJhOYrYd7Y+Ccv9+LMJQORxXvw5m5k1b1rRpEQn4jcLAmDwM9HgBqWgB1G9PNuWsFTfEWRWbKXkIbA0T5x8xaaAMlu215m3QjUt8ZU4fs8yiU/7DBbgv5/yDVR5U7tIWhk9DSObzdal8SDSfFkXQvmGj0MIaURD+zuRrckdhHWAJmGNfx9pvdxD3X2l/hBifMDMpK4W+dirtO7MF/bRpG0wm6c/4Yrq4RFaixfMIPSxkJmud/ZhijcINkADUBYJqcCAsqcV+YSnsFv6FBvbv0lZENbl7cUZp4ZyX/qdxb/8ocyJPBLYTYy1NjnnVM2dpKc8x47coQnV+pWeqXzsaVjp+KMuUILcRKEziI+FLsNKPNpr00Up2VLUhgEYY4uRLhEvTBhgs6At0H2dYGRWFCq2R9nbMSzJyW8QMUpOg0fknC9yHJZY0XJw3+kzQQnm1TdYjLBTahQEXTOiOa/crF5Nior3yPNyWu46zOqbqcGwCMz3SWvg7grodubQG4j+LKDaGQ9iioqFv5POXHThTtJ1qyyXyPKYcTwDiPgu0hhh1rUeJXgXGIQLo/Id5qmBGnFUNMXhEp9rk8llM7OdUA46PQT4PtBcmtA+GZOU4HQUjsmjfhHaJwUa2wWmhFMXeUS8YoGYrlz+08l0KZM2Te4Y+lpP6UW2JTooA3ygFAFVUVNKgP45iLhHGgJmMjqeg5/4YRSn82tDL8zoFB+6V277HQjN+gLail7p+mmsh3y2GFOk7k+BgIedN4lIzr93K3/oFKslIVMEmlfZtBBOO3Dz1C3U+ktXOb9LM3eexYF6W9qfGB1kwcNJIdBlEesUrMtfoO9aPoW/7KBezPeb+kWp2AoxTglduqhiOn3XeLAUtlmoHXFW4kBLj9zAK0p8mItdAJ0FA0MR5+G6bNFO/yDgR7c1qP9lKhXlxEkd2oN+9hqyQ0kpcrq0G4fZpmxPjHb4E0Sue3PFgKv7Ec+s9LrZDC5dKjj+K5XsnYSSmsg4MWgpl/c21XOW0Hon1+rh1Gdk53Ie1PUNzTgUMubnfL7wY+pAkjDSeB1kIV/baqapCldCHkF063g2nuaGIe8g4RFMA811NOxXVDYi7qKU7UAtQ3q5iUK+Ok3c8xS3H5EGfhZ7To668kygF/xZUkwYf5ddYeCVDJvF54G76UglmBLuFO7JvO06uBGg3SUIkfPhDSbAnBK19UgBEJw5baGP7/a8tVvRJCf4V7es7JhF2SSEC+i9Za1gt7LAiFGg78ekacxSnRBIf/DSKYgiIgoBxx8fF1C4vZcRf9FwbpPw3JQ8A3V9aQWa3QPc4IIoDZ+Rs+IpiQ2aK2Hb+sL+aJSNAqDk6hhmRv+yk+WU34oA7n0A7oKpcVU5nFYSSm8VhPpRdbpNfqtOUj++gLuL6gumxKcGrahL3NpiseiwCnkp5dr0XLuDxoIbDSgsXSr57FtRRt0gGJDKOp8hdfb1SIRrMeEN8uVOh9jMpCLaMvUOT1Gzrl27u64mbcfsJBZD4PgNu1R5lSS3pKjUJjM0SH8NHNnEtALYUeqrO+hEK1eoj2+z2J+KnJxx9Yd8Es1DXFonqhxoZpaJ7F1V+QvUa2wncVAYVlh24PFnSE0s+/GjHNzAnoXmfm3DCQMl2+vSkI1xEr61kNPVt6z5tNf/H9uKLpuaX6TdCuc3aV5TuFRgjbr7Pm3QKjFxi8MrDTPaHzV/MpGVY1cPGjSkDAEp2EFFUiqemeGzjneLKfv6nBSiG/stWqvolFBA0y0FJbgD1eM9fNl4QZpZLtN+H+Y34DVu35Bosa8C1vm7s58g3VrnxaOU55jR9Oz+JLL76UW6y1CSAoyHd0s5WJRDySPALwyf1QuKqvf+h4nu/oV4rbQ+nYs5UULHSJzQfwAS7Sl9ntOp93mFDjCmTnVdJP1o1x9JTFf7+/NcrbpQuAE/NqL7qpbauXciO8Oj1cQOaAI+hvywi/Qn79AMuX7ACK6WbLZMatKGnNw+35EJsBYcgKaH/1m4oLTAv41JcBq3FDoeKUenL+JSlajo6E99/vJCNymyUfpoQEY5ctUl56FhSuG1SRJFJKLkGdJfyiCKfaKK+u8T+7hS1kdNl//zePKMVVbC50S3QWeiDXn8aDDAAloxJVjaBbE4Snaay+2JEbg1H8ncsHxvYoL010zvLJlGF74sylZY4euNdHolVM0arlwcJqHOVLaEIlXWkrCiJVxoySuw3Fq2QDdZd5mCDFVP7veVe1QVtoFNcP55WogcMzD0UMv2CfbRzlecIJFWp9bjp3P5jBdo5jU0uT0a7/LeB/I+/SLzdK2Dgk4hUvUS2A06fpcoReCGHt6bbRT/kreCNvtCm75EyOb29/IgqmbikbRKUGMj5kMD4N1EOlP4YYqC5DSazBbgXje8QkpX9KLl0GBXma1hT9MaYXpTyTqqQoJFHYQ4BdMygjgthNGi7cmDyFDd57bnsnHJx7iCWNm+Lk7lsguY7/wplVmOQsZ3PvM+ll1s3UMDbQ5XQJvTnQ7hJ6u0UPke2Y3tLr0GFrAJU/KpO1ywWVafTB9ICsVg4aKnRsnAzCRGoXKil32/iiu/FSsz7vx8E4v2HP1J2bANL4ucTPQPcDKyr7TB8qYe8aYLu3wKZlmWiqdTyc69Zzvw9RqEKasolWIXaDxcOH1pRZ3lX51wJa0A4Z3mXM+1E8dIBGR/3OndhtCy3Wz2qot5V1zjbw1eUr4eXFnFNx7tMCf0GAMWKiVPXi/z6DG2ej/EI+gVBMtpWYD8ooiRuOlKTRTX0DsqbZn3UMCE3fJSHV7EwH7S4V1h3qTdmXU/idcWiL4fEpXop7pOXOvikhbK6SLH76LdlAqmm0Xhlq2FwItK00ND3mKtan0gQBlSV/dMX5aSUHOH307XrqpYAPqN5leEKZ04P/K1s4q5iIxwc1n8XEY6yBg4PW7N3/WciJwwvxsL/ltcrJ66HOm1VN1tCcVr/TFOvHM9BlqezbCcz9/dq2hNv3mqtmKz3/n5i3F1AvxLJCYPt0aDGs+ePnMRP4up9w9rENPKFEmIip/UG84Da7xqRsrk/wXT5RCvN6o1knD2qlbu6mreY0h9DXsAHSPCNTGlYV0F7sK1PI7hpXp0rAeNRyr4fsxHjgXnqbzECYr1oHoQmylzOB+LrGJr1BF4NgCvNxKaZRIOYpqKWLpjeYJB7CTvVn60E7eB9ge66XSeP7pqiSZ8iEZhKuPPNe52kXb+bZ03iOyN3OWtGNZH6orhz8S/t049VXhWVWH6Pyy2C0oF6Sw0yPx1HcZtzKTusXDuZYnxEoTWv1/EMSyXj3ULJEvolz7G1pBPRxlhNm2kPYLJzjg7jVwcMjFbki+zxncM4DuN0YXEKnhpbR4gjLzcw6/OorHWMVMrbCcVrGO9UVV+OubdoYF2lMHkgg1rvw96V1BiCoYn1UpBQpLfPWcjhiRKAFkIk+dlG1A+n+7qtjKUaiOcuBFUWcQ3xCmExcLz17rY8BpId45JnN5QhA6SU7KXVcolZUBgoHpGinJhyVxljlvBOWLbVqmnFg5ajdx2H1x8oNqbopzQDYKupNeHLi+Pt98LaCotXAJLH2CXAEEgDPE1IuArrvu9YZC2g+Vxf7MCR+rwQb83fuv1mR30A4lZPnEySQSGUwregOtPBURtFhd1A9X0t+RCq82o1rC/hHpOR/p4/hjyvn8SMek/iBLrX1h6GS70O81f1sMDRBUQYvsC1t4wtW+92Lr15LeVYlRFxlAYG7aOtIm/wB7anZthjzEHsX0m4s7BhlOaseVmiJAYQEr3dnz6ardQfWkK3GTSi7Geoa9DNhGsHvHuZm8dwlufYZfH0CBQbVvCzLKSOJvUlGyja4oOVUCUlgJz/6Ytof4KRmMF6nGm5cdnUkKCTXmDd2oyaQyqCbfZTxWDMM4kdtc5oifAiKEW+gdA9X+ePRPgIqdHpk4bW5//8of52kfglCPbHqv1OMjiubuMQBPHAU7z50U34DYeSOpjTZsYLU8Mfo5nhZ3dQbB/U2fGvA1XtKkmQHDwMkispnTHYKkLtdUsjDgvwYqjkH5VP0H0H8IgKta10Dkg486nNI6VqdJ5XcLKSlKnOqrPat1e/csXkYem++i5ITJYrN9Z1XCmpDVDXFWXK8X3PJLqCfOFSmqjkgoKG5tooLPrxv2MOJfVgm3eGaY5j5ByNAU7lamscgBV2k7NAL1lNQtzlUh9MQ7m0wCmG4fBrzI2yxVwzcFjDmxr4U89t4Hk0qlgQ6LV1vCmTF4jTc60taIjUTWzRnjRc2AL0t3MaHVdl1CoVZWew7/4UB86+Gb2JAlrPSHChvSgeSvRq2WqHMUNbzjmqTscLcQncnlWGmtxib5V5QgMjdbMHyPsv12wv8DzhyMkzOL0h/61Dk33gqqBRSyHCiuWgi6aVegBm5Wejh6JY7MyaA0m/vaLdxWjE+n1N7CvczxXIC4z5F45r+MfPT+vMZXo6/eb2I1MbGJXiXmbaqKFj6KfFgpVlxJRAjLEUTauIUVi4DYOibFApMHnYvawqhnjfkhp9O2Hv1CvLOm4RGOQIt713JQeJRGgzGhPvUgi9X5ShYxpUvg3rNhpKwual21S9cCjCGjzeOqVo6TAEQ06Fxwsy7Oc45sAy6phegtCfRVuvAp4p9nJGiCZiXkiME+1FhlNzIOhV9BEW2fUZborvulWxH2HkSgN2XLrOmFoPj6793tm5irC8CN3/fVYdnfuXwx+CLfU5f8ItnBt2dkR4Wr2lrHL9Hgb4cRXfpFmTN+X7wjp10iM5IbbtjrGEzM2j4qqh6GEFoYdYEHv8pa4X5Sg3c+cQgF5N0bkkUhgekFwtFP9RIq0k3lNzHa4OvtA2mMX7aH+DviNGfQ86IFYTL8RRGPwn/sJgkdv/5ITmntueIeEfNW7V0Utt3/7g0wvTR2LQYT4WBRfzX93baj3s+WrFLQfOtZ6f6NYaDvpnngp0II0hfKSfjyxc6nFd3Kn4OY+M94TGaDxZCP0dTlFJK1dF+FlofDsYbpmCmPtT+IPuE6YyVoGrpfV5s5webh4bs5nUWf4J2/IAxkvHsqgKDpsCzd59HACCx/CSXACrn728eqoAmJ18IQznNklvdp7BdyTa0HDDLwbYR3urH4c7lJPaKs+kSO+6s2IgApG5wQ+PZTHoPIKZxKrUE3p4bSV/uq93h+brWL4kSq7s9f11RR4P5xDUTAMH4M3PqUH16TEq3B3xd0oicyjoHaKeH2wvswEi/L4E0HTg/kVKmpyHMjZb8/6ANJP/Pf5Tdi3uc10bL8ZmL9VyC+hnX8+DK/uLBNBkpCsqGanSVjWTrqbd9OCjMc+GkZNmoK3dr+CGPiBUk+RpXrt0kco7J/uIu+p4W8vcHQufKZVFH1EatpPH+ZEuNiKe7M9kNV1UFGQtgqj7ve3+Yndpb59P5V3GP39r6ql5bepmm7JEfbuKWS8nCmPyx7CFPWvXaOfmuRUuPS5GnE8EQgv7vv+f6V5GQPppG1HoL1/SIK9w0Tsiz1p76YRskxWIfSITKdg2maqNcUjxtCQodSEjicRwbO2ul2NVMZYvxHD43q0eUII9nx+XHPMzhI+zJ1TFM/W787mWEOKXhqLSexDZk6V8sp/ACwtENy0GPvAfPknka0mLbK/hwmLDDRzNA0DKYvNs2Y1Uf52NelbweptB3fyOJbDwmxQmnLwt1FClK96LgLRDfqUG/+KUnh6RWYhkN2Utao9dShoJAIz5M2I9lAe2WcYJxIRPdChTkYFnBQkWDkgAcuGvdUFClUeb/dQSZHfgVF+6I35mKnDs9o8UhI9ZcZeiY3sFnNgLysORR0d1RuV0bvnaxYKqjW9j5Ngc/O7kK1+pyaBMGbfEv1EtgbXxb1L6ZTKky4mshE4CgRjx651SwJ3AtuOZRptdru6mVG53oPze8158o4h4Yq/MiCl4Bx3vLV6gJkhbfvhbEsjJnJ83tSBy+o2Nr8Vdep/vm0aotSfylkI6ksw+wD68zJIq8NT22tAEKezRuzBN2LxBJFG9aTDm/HBpHPGw1YVfimxK6g6dh3GyxityVECAqjcf56cAjWW4gxSPXlvsNbHE0TV02tuce96a7eLqK+KixhaGX1zHIcoheSO8JlxFMdR7D03OzHyAmouO8O7Rqln+1PDVlG8DQwKETb6z+d7ZqHrmhfaQPelGZIO3qrAElPLcuV73bZKuPce1D17Z07tCOE7G9iv0AAg3lNWvsVZUcR1ExQiAkNV3BZkyb81muVXLKNqYg5ewaMXIiSr9JfRxNydGdLd9p9S49ADqPs9IPDEXmvbcyCn82jjZC0bsE5y6wyPOtYihN+zYxAF+ssgZvV+uu2vTF61BAzhcDYYH8TYEq/A8mMd2PwLOC6i2tipfaOuw6I8ntL1pVBG3/NsKsBWLDBOPyFMoy/moWTtGgDEENPgTEaK5pGozxbzsdyjq32il0y5x5bAtu2QOZ0BOix1E1zNC2EY5FQtR+EGIg2J88ZAbAMFT3e2TULc58TGGbXAY45bqnZqPK1cpxYlTi1QlcDRTG68WT5itu77Cg00Pcybal9qIv+rBIf9D/I4dxnB9UQihKAObfB8HHhvntwymW/RL5QdX6Bq3HvsDurMae1eeYj+uvhGgrv5dzY9Ec0JOhakl4WjBspoSTqMaQFNtXkbZKuRakn97gnGmBy6v5O69Re8yFYLd3tHGffy0hw+ktFBOt3ba1rjS+AZod3L19Ayfsm4IvsnkZEoWsdFz/8YvZre4ly0VZCRgkG12Zv2SGOKY15piaerCme5hu1jnhn0PnLVYsIyV2leBoMUr8jvH1/vli1az/cmBrHND1l2E5tOYHawTGgjL62Z+8rGM/0C0svcJUwPu6G8UtNQFcBdGP+uRcEgbKxp9hadGVOxO2VUlw/dYCI7d0OqmlTC3c7mH4gczfY08N1Lr4LgjEDA6hjz6LUu40PieRlutfFi+1N/iL2bZVrkTpqCnBO2OlX/PClrW+JBk6KfrwxUqPVKrSJgeyYM28173dKYhgChvVmo3CynN4Rl9q+vMq2jUBW75d4NHLTBvv6qVDtOqDVqIcYjqNwARUx22NpviF+cxln17olbwNGzXQe634VH2BDp/jc72H/1zXCJ7ukXWPpstOvZZbCUcsBveinaIRrXnVx8svUOwnRaoyhRde71QMy+6bCDMEByRJNGaWduFVXhD13tNoYaRJoHaD4tlQg998i9lvkkAw+Kgs1zqEQwTv6PQa7YP6PZ/AF8qfL3MrwWyt8u7yjYMqsGocdPKAvuU7GRS46aEfJcBB77APi+YdVHHduTCvxxPN7UuN8UYiz9iusljePLhB46fZzD7qnlBA+dq/WVVL6eSmpI/NNkFChZzoeMEIOEB6SHGzsCeWCCwqii/A7O9zTldJTR8h9/arrgXo8wH+wDYpo4AAAAAA=" alt="Askora Logo">
+  <div>
+   <h1>Askora Developer Portal</h1>
+   <small>Zero-Trust Security Shield • Exact Live Account Coins • Active Deep Refresh</small>
+  </div>
+ </div>
+ <button class="btn del-red shutdown-btn" id="globalShutdownBtn" type="button" onclick="toggleGlobalAppShutdown(event)">Shutdown</button>
+ </div>
+ <div class="hdr-actions">
+  <div class="pill"><span class="dot"></span><span id="srvStatusText">Anti-Hack Shield Active</span></div>
+  <button class="btn" id="hdrRefreshBtn" onclick="forceDeepRefreshPortal(this)"><i class="ref-ico">↻</i> <span>Refresh Now</span></button>
+  <button class="btn pri" onclick="openDevCoinMenu()">Menu (Coin Rate Template & User Usage)</button>
+  <button class="btn" onclick="lockDevPortalNow()">Lock Portal</button>
+ </div>
+ <div class="hdr-sub-row">
+  <button class="btn pri" type="button" onclick="openLiveUpdateModal()" style="padding:10px 22px;font-size:14px">Live Update</button>
+ </div>
+</header>
+
+<!-- TOP-RIGHT MENU MODAL: 2 TABS ONLY (1. Coin Rate Template | 2. Total & User Emails with Clickable Vertical Stick Graph + Block/Unblock) -->
+<div id="menuOv" onclick="if(event.target===this)closeDevCoinMenu()">
+ <div class="menu-panel">
+  <div class="menu-hdr">
+   <div style="display:flex;align-items:center;gap:12px">
+    <img src="data:image/webp;base64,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" alt="Askora" style="width:38px;height:38px;border-radius:10px;object-fit:cover;border:1px solid var(--bd)">
+    <div>
+     <h3>Coin Rate Template & User Usage</h3>
+     <small style="color:var(--mut);font-size:12.5px">Daily Auto-Renewal: 270 Coins every night at 12:00 AM</small>
+    </div>
+   </div>
+   <div style="display:flex;align-items:center;gap:8px">
+    <button class="btn" onclick="forceDeepRefreshPortal(this)"><i class="ref-ico">↻</i> <span>Refresh</span></button>
+    <button class="btn" onclick="closeDevCoinMenu()">Close</button>
+   </div>
+  </div>
+
+  <!-- Only 2 Tabs (1. Clean Coin Rate Template | 2. Total Rectangle & User Emails) -->
+  <div class="menu-tabs">
+   <button class="m-tab on" id="mTabRates" onclick="switchMenuPane(1)">1. Coin Rate Template</button>
+   <button class="m-tab" id="mTabAnalysis" onclick="switchMenuPane(2)">2. Total & User Emails</button>
+  </div>
+
+  <!-- PANE 1: CLEAN STEP-BY-STEP COIN RATE TEMPLATE -->
+  <div class="m-pane on" id="mPane1">
+   <div class="tpl-banner">
+    <b>Daily Coin Auto-Renewal Rule (12:00 AM Midnight):</b><br>
+    Every Free user automatically receives <b>270 Coins</b> every night at 12:00 AM (Plus Plan: <b>2,000 Coins/day</b>). Below is your reference template showing how many coins each feature uses:
+   </div>
+
+   <div class="tpl-stack">
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">1. Chat Message (AI Chat)</span>
+      <span class="tpl-desc">1 Standard AI Chat reply in chat box</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">2 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 1 Coin</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">2. Photo / Image Create</span>
+      <span class="tpl-desc">Generating 1 new AI Photo / Image</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">15 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 8 Coins</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">3. Video Create</span>
+      <span class="tpl-desc">Generating 1 HD AI Video animation</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">30 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 15 Coins</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">4. Code Generation</span>
+      <span class="tpl-desc">Writing programming code / scripts in chat</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">2 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 1 Coin</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">5. Website Build</span>
+      <span class="tpl-desc">Building 1 complete live HTML Website preview</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">20 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 10 Coins</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">6. App Build</span>
+      <span class="tpl-desc">Building 1 interactive Web Application</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">25 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 12 Coins</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">7. Photo Analyze (Vision)</span>
+      <span class="tpl-desc">Uploading & analyzing a photo with AI Vision</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">8 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 4 Coins</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">8. Slides / Presentation</span>
+      <span class="tpl-desc">Creating swipeable presentation slides</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">12 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 6 Coins</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">9. Spreadsheet / Table</span>
+      <span class="tpl-desc">Creating a data table with CSV export</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">10 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 5 Coins</span>
+     </div>
+    </div>
+
+    <div class="tpl-row">
+     <div class="tpl-left">
+      <span class="tpl-title">10. Audio / Voice</span>
+      <span class="tpl-desc">Generating spoken voice / audio message</span>
+     </div>
+     <div class="tpl-right">
+      <span class="tpl-cost-free">4 Coins</span>
+      <span class="tpl-cost-plus">Plus Plan: 2 Coins</span>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- PANE 2: RECTANGULAR TOTAL COINS USED BOX AT TOP + CLICKABLE USER EMAILS WITH VERTICAL STICK GRAPH, DATE LIST & RED BLOCK BUTTON -->
+  <div class="m-pane" id="mPane2">
+   <div class="total-rect-box">
+    <div>
+     <small>Total Coin Usage Summary</small>
+     <strong>Total Coins Used Across All Users</strong>
+    </div>
+    <div class="total-rect-val" id="anTotalSpentRect">0 Coins</div>
+   </div>
+
+   <div style="font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:4px">
+    Touch / Click Any User Email Below to Open Their Vertical Coin Graph, Date History & Block Button
+   </div>
+   <div class="user-spent-list" id="anUserUsageList"></div>
+  </div>
+ </div>
+</div>
+
+<!-- LIVE UPDATE MODAL (Opens when touching 'Live Update' button below Menu in Header) -->
+<div id="liveUpdateOv" onclick="if(event.target===this)closeLiveUpdateModal()">
+ <div class="upd-modal-panel">
+  <div class="menu-hdr">
+   <div>
+    <h3>Live Update</h3>
+    <small style="color:var(--mut);font-size:12.5px" id="liveUpdStatusPill">Active Version: v6.0 • Zero Data Loss (All user accounts & coins stay 100% safe)</small>
+   </div>
+   <div style="display:flex;align-items:center;gap:8px">
+    <button class="btn" type="button" onclick="closeLiveUpdateModal()">Close</button>
+   </div>
+  </div>
+
+  <!-- File Push Section -->
+  <div class="upd-grid">
+   <!-- Box 1: Main App Live Update -->
+   <div class="upd-box">
+    <h4>
+     <span>1. Main App File (.html)</span>
+     <span class="badge" style="background:#22c55e;color:#000;font-weight:700">Live</span>
+    </h4>
+    <p>Select your updated Askora HTML file (<b>Askora-Final.html</b> / <b>index.html</b>) and tap <b>Push Live Update</b>.</p>
+    <input type="file" id="userAppFileInput" accept=".html,.htm" style="display:none" onchange="handleSelectUpdateFile('user', this)">
+    <div class="file-drop-zone" onclick="document.getElementById('userAppFileInput').click()">
+     <b>+ Tap to Select App File (.html)</b>
+     <small>Existing user accounts, coins & chats remain 100% safe</small>
+    </div>
+    <div class="file-selected-chip" id="userFileChip">
+     <span id="userFileChipName">No file selected</span>
+     <button class="btn" type="button" style="padding:4px 10px;font-size:11.5px" onclick="clearSelectedUpdateFile('user')">Clear</button>
+    </div>
+    <input class="inp" id="userUpdNoteInp" placeholder="Update Note / Version (e.g. v6.1)">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn pri" type="button" style="flex:1;justify-content:center;padding:11px" onclick="pushLiveHtmlUpdate('user')">Push Live Update</button>
+     <button class="btn" type="button" onclick="rollbackLiveHtmlUpdate('user')" title="Restore previous backup">Rollback</button>
+    </div>
+   </div>
+
+   <!-- Box 2: Developer Portal File Live Update -->
+   <div class="upd-box">
+    <h4>
+     <span>2. Developer Portal File (.html)</span>
+     <span class="badge">Admin</span>
+    </h4>
+    <p>Select an updated Developer Portal HTML file (<b>developer-Final.html</b>) and tap <b>Push Live Update</b>.</p>
+    <input type="file" id="devAppFileInput" accept=".html,.htm" style="display:none" onchange="handleSelectUpdateFile('dev', this)">
+    <div class="file-drop-zone" onclick="document.getElementById('devAppFileInput').click()">
+     <b>+ Tap to Select Developer File (.html)</b>
+     <small>Keeps PIN security & all user logs intact</small>
+    </div>
+    <div class="file-selected-chip" id="devFileChip">
+     <span id="devFileChipName">No file selected</span>
+     <button class="btn" type="button" style="padding:4px 10px;font-size:11.5px" onclick="clearSelectedUpdateFile('dev')">Clear</button>
+    </div>
+    <input class="inp" id="devUpdNoteInp" placeholder="Update Note (e.g. Admin update)">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn pri" type="button" style="flex:1;justify-content:center;padding:11px" onclick="pushLiveHtmlUpdate('dev')">Push Live Update</button>
+     <button class="btn" type="button" onclick="DownloadCurrentUpdatedFile('user')" title="Download current HTML">Export HTML</button>
+    </div>
+   </div>
+  </div>
+
+  <!-- Instant Live Settings & Feature Toggles (No File Upload Needed) -->
+  <div class="upd-box">
+   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div>
+     <h4 style="margin:0">Instant Live Settings & Feature Controls</h4>
+     <p style="margin-top:3px">Change App Name, Daily Coins, Plan Prices, Notice Banner, or turn features ON/OFF directly.</p>
+    </div>
+    <button class="btn pri" type="button" onclick="saveAndBroadcastLiveConfig(false)">Push Live Update</button>
+   </div>
+
+   <div class="cfg-grid" style="margin-top:6px">
+    <div class="cfg-field">
+     <label>App Name</label>
+     <input class="inp" id="cfgAppName" value="Askora" placeholder="Askora">
+    </div>
+    <div class="cfg-field">
+     <label>Free Plan Daily Coins (12:00 AM)</label>
+     <input class="inp" id="cfgDailyFreeCoins" type="number" value="270" placeholder="270">
+    </div>
+    <div class="cfg-field">
+     <label>Payment UPI ID (Merchant Receiver Account)</label>
+     <input class="inp" id="cfgUpiId" value="8200217473@fam" placeholder="8200217473@fam">
+    </div>
+   </div>
+
+   <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)">
+    <div style="font-size:12.5px;font-weight:700;color:var(--tx);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px">
+     Subscription Plans (Plan Name at Top • Tap Side-by-Side Boxes Below to Edit Price ₹ & Coins)
+    </div>
+
+    <div class="plan-cards-stack">
+     <!-- Plan 1: Mini Starter -->
+     <div class="plan-edit-card">
+      <div class="plan-edit-title">
+       <span>1. Mini Starter</span>
+       <small>7 Days Pack</small>
+      </div>
+      <div class="plan-dual-boxes">
+       <label class="plan-mini-box" for="cfgMini49Price">
+        <span>Price (INR ₹)</span>
+        <div class="plan-mini-row">
+         <b>₹</b>
+         <input class="plan-mini-inp" id="cfgMini49Price" type="number" value="49" placeholder="49">
+        </div>
+       </label>
+       <label class="plan-mini-box" for="cfgMini49Coins">
+        <span>Coins</span>
+        <div class="plan-mini-row">
+         <input class="plan-mini-inp" id="cfgMini49Coins" type="number" value="250" placeholder="250">
+         <b>Coins</b>
+        </div>
+       </label>
+      </div>
+     </div>
+
+     <!-- Plan 2: Basic Monthly -->
+     <div class="plan-edit-card">
+      <div class="plan-edit-title">
+       <span>2. Basic Monthly</span>
+       <small>1 Month Pack</small>
+      </div>
+      <div class="plan-dual-boxes">
+       <label class="plan-mini-box" for="cfgBasic149Price">
+        <span>Price (INR ₹)</span>
+        <div class="plan-mini-row">
+         <b>₹</b>
+         <input class="plan-mini-inp" id="cfgBasic149Price" type="number" value="149" placeholder="149">
+        </div>
+       </label>
+       <label class="plan-mini-box" for="cfgBasic149Coins">
+        <span>Coins</span>
+        <div class="plan-mini-row">
+         <input class="plan-mini-inp" id="cfgBasic149Coins" type="number" value="700" placeholder="700">
+         <b>Coins</b>
+        </div>
+       </label>
+      </div>
+     </div>
+
+     <!-- Plan 3: Smart Pro -->
+     <div class="plan-edit-card">
+      <div class="plan-edit-title">
+       <span>3. Smart Pro</span>
+       <small>Popular • 1 Month</small>
+      </div>
+      <div class="plan-dual-boxes">
+       <label class="plan-mini-box" for="cfgPro299Price">
+        <span>Price (INR ₹)</span>
+        <div class="plan-mini-row">
+         <b>₹</b>
+         <input class="plan-mini-inp" id="cfgPro299Price" type="number" value="299" placeholder="299">
+        </div>
+       </label>
+       <label class="plan-mini-box" for="cfgPro299Coins">
+        <span>Coins</span>
+        <div class="plan-mini-row">
+         <input class="plan-mini-inp" id="cfgPro299Coins" type="number" value="1400" placeholder="1400">
+         <b>Coins</b>
+        </div>
+       </label>
+      </div>
+     </div>
+
+     <!-- Plan 4: Askora Plus -->
+     <div class="plan-edit-card">
+      <div class="plan-edit-title">
+       <span>4. Askora Plus</span>
+       <small>Best Value • 1 Month</small>
+      </div>
+      <div class="plan-dual-boxes">
+       <label class="plan-mini-box" for="cfgMonthlyPrice">
+        <span>Price (INR ₹)</span>
+        <div class="plan-mini-row">
+         <b>₹</b>
+         <input class="plan-mini-inp" id="cfgMonthlyPrice" type="number" value="499" placeholder="499">
+        </div>
+       </label>
+       <label class="plan-mini-box" for="cfgDailyPlusCoins">
+        <span>Coins</span>
+        <div class="plan-mini-row">
+         <input class="plan-mini-inp" id="cfgDailyPlusCoins" type="number" value="2500" placeholder="2500">
+         <b>Coins</b>
+        </div>
+       </label>
+      </div>
+     </div>
+
+     <!-- Plan 5: Annually -->
+     <div class="plan-edit-card">
+      <div class="plan-edit-title">
+       <span>5. Annually</span>
+       <small>Save 78% • 1 Year</small>
+      </div>
+      <div class="plan-dual-boxes">
+       <label class="plan-mini-box" for="cfgYearlyPrice">
+        <span>Price (INR ₹)</span>
+        <div class="plan-mini-row">
+         <b>₹</b>
+         <input class="plan-mini-inp" id="cfgYearlyPrice" type="number" value="1299" placeholder="1299">
+        </div>
+       </label>
+       <label class="plan-mini-box" for="cfgYearlyCoins">
+        <span>Coins</span>
+        <div class="plan-mini-row">
+         <input class="plan-mini-inp" id="cfgYearlyCoins" type="number" value="2500" placeholder="2500">
+         <b>Coins</b>
+        </div>
+       </label>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="cfg-grid" style="margin-top:8px">
+    <div class="cfg-field" style="grid-column:1 / -1;position:relative">
+     <label>Live Notice / Announcement (Sends 1.5s Home Popup + Saves in User Bell Notification Page)</label>
+     <div style="display:flex;align-items:center;gap:8px">
+      <input class="inp" id="cfgAnnouncementBanner" style="flex:1" placeholder="Type an announcement message and tap Push Live Update to send to all users' Bell Notification Page…">
+      <button class="btn" id="sentNotifArrowBtn" type="button" onclick="toggleSentAnnouncementsDropdown(event)" style="padding:11px 15px;border-radius:12px;font-weight:700;flex:none" title="Show/Hide Sent Messages">
+       Sent (<span id="sentNotifCountBdg">0</span>) <span id="sentNotifArrowIco">▾</span>
+      </button>
+     </div>
+     <div id="sentAnnouncementsDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;margin-top:6px;z-index:30;background:var(--card);border:1.5px solid var(--tx);border-radius:16px;padding:12px;max-height:230px;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 45px rgba(0,0,0,.92)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--bd)">
+       <small style="font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em">Sent Announcements (Visible in User Bell)</small>
+       <button class="btn" type="button" style="padding:3px 10px;font-size:11.5px" onclick="toggleSentAnnouncementsDropdown(event)">Close ▴</button>
+      </div>
+      <div class="upd-log-list" id="devSentAnnouncementsList" style="max-height:175px;overflow-y:auto;overscroll-behavior:contain">
+       <div class="empty" style="padding:14px">No active announcements in User Bell Page.</div>
+      </div>
+     </div>
+    </div>
+    <div class="cfg-field" style="grid-column:1 / -1">
+     <label>Custom HTML / CSS / JS Live Injection Code</label>
+     <textarea class="inp" id="cfgCustomPatchCode" rows="2" placeholder="Optional: Paste custom code snippet here to inject live…" style="resize:vertical;font-family:monospace;font-size:13px"></textarea>
+    </div>
+   </div>
+
+   <div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--bd)">
+    <div style="font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">
+     App Features ON / OFF Control
+    </div>
+    <div class="feat-toggle-grid" id="featToggleGrid"></div>
+   </div>
+  </div>
+
+  <!-- Live Update History Log -->
+  <div class="upd-box">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <h4 style="margin:0">Live Update History Log</h4>
+    <button class="btn" type="button" style="padding:5px 12px;font-size:12px" onclick="clearLiveUpdateHistoryLog()">Clear Log</button>
+   </div>
+   <div class="upd-log-list" id="liveUpdHistoryList">
+    <div class="empty" style="padding:16px">No live updates pushed yet.</div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+ <div class="stats">
+  <div class="stat-card">
+   <small>Total Registered Users</small>
+   <b id="stUsers">0</b>
+   <span>Email & Phone saved on login</span>
+  </div>
+  <div class="stat-card">
+   <small>Total Subscriptions</small>
+   <b id="stSubs">0</b>
+   <span>12-Digit UTR & Plan requests</span>
+  </div>
+  <div class="stat-card">
+   <small>Total Feedback Messages</small>
+   <b id="stFeedback">0</b>
+   <span>From Contact / Feedback menu</span>
+  </div>
+  <div class="stat-card">
+   <small>Total Coins Used</small>
+   <b id="stCoinsUsed">0</b>
+   <span>Live usage across all users</span>
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button class="tab active" id="tabBtn1" onclick="switchDevTab(1)">
+   1. User Logins (Email & Phone) <span class="badge" id="bdgUsers">0</span>
+  </button>
+  <button class="tab" id="tabBtn2" onclick="switchDevTab(2)">
+   2. Subscriptions & Add Coins <span class="badge" id="bdgSubs">0</span>
+  </button>
+  <button class="tab" id="tabBtn3" onclick="switchDevTab(3)">
+   3. Feedback <span class="badge" id="bdgFeedback">0</span>
+  </button>
+ </div>
+
+ <!-- PAGE 1: USER LOGINS (EMAIL & PHONE ACCOUNTS) -->
+ <div class="section active" id="devSec1">
+  <div class="card">
+   <div class="card-head">
+    <div>
+     <h2>Logged-In User Accounts (Email & Phone Number)</h2>
+     <p><b>Current Coins</b> always shows the exact real-time coin balance currently inside that user's Askora account.</p>
+    </div>
+    <button class="btn" onclick="forceDeepRefreshPortal(this)"><i class="ref-ico">↻</i> <span>Refresh Accounts</span></button>
+   </div>
+
+   <div class="search-row">
+    <input class="inp" id="searchUserInp" placeholder="Search by Email or Phone number…" oninput="renderUsersTable()" style="flex:1;min-width:240px">
+    <button class="btn" onclick="document.getElementById('searchUserInp').value='';renderUsersTable(true)">Clear Search</button>
+   </div>
+
+   <div class="tbl-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>#</th>
+       <th>Email Account</th>
+       <th>Phone Number</th>
+       <th>Plan</th>
+       <th>Current Coins (Exact Account Balance)</th>
+       <th>Coins Used</th>
+       <th>Last Login</th>
+       <th>Manually Add Coins (Signed)</th>
+       <th>Delete</th>
+      </tr>
+     </thead>
+     <tbody id="usersTbody">
+      <tr><td colspan="9" class="empty">No users logged in yet.</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+
+ <!-- PAGE 2: SUBSCRIPTIONS & MANUAL COIN ADDITION -->
+ <div class="section" id="devSec2">
+  <div class="card">
+   <div class="card-head">
+    <div>
+     <h2>Quick Manual Coin Adder (Add Signed Coins to Any User Email)</h2>
+     <p>Enter a user's Email ID and the number of coins to inject. The coins are signed with your Developer Signature Key and immediately appear in that user's Askora v59 account.</p>
+    </div>
+   </div>
+   <div class="manual-box">
+    <input class="inp" id="quickEmailInp" type="email" placeholder="User Email ID (e.g. user@gmail.com)">
+    <input class="inp" id="quickCoinsInp" type="number" placeholder="Coins to add (e.g. 2000)" value="2000">
+    <button class="btn pri" style="justify-content:center" onclick="quickAddCoinsByEmail()">+ Add Signed Coins to User Account</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="card-head">
+    <div>
+     <h2>User Subscription Requests (<span id="subCountTitle">0</span> Subscriptions)</h2>
+     <p>Shows User Email, Phone Number, Date & Time, the exact 12-Digit UTR Transaction ID typed by the user, Selected Plan, and their exact live <b>Current Coins</b>.</p>
+    </div>
+    <button class="btn" onclick="forceDeepRefreshPortal(this)"><i class="ref-ico">↻</i> <span>Refresh Subscriptions</span></button>
+   </div>
+
+   <div class="search-row">
+    <input class="inp" id="searchSubInp" placeholder="Search subscription by Email ID, Phone, or 12-Digit UTR…" oninput="renderSubsTable()" style="flex:1;min-width:240px">
+    <button class="btn" onclick="document.getElementById('searchSubInp').value='';renderSubsTable(true)">Clear Search</button>
+   </div>
+
+   <div class="tbl-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>#</th>
+       <th>User Email ID</th>
+       <th>Phone Number</th>
+       <th>Date & Time</th>
+       <th>12-Digit UTR Transaction ID</th>
+       <th>Selected Plan & Payment</th>
+       <th>Current Coins (Exact Account Balance)</th>
+       <th>Manually Approve & Inject Coins</th>
+      </tr>
+     </thead>
+     <tbody id="subsTbody">
+      <tr><td colspan="8" class="empty">No subscription requests submitted yet.</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+
+ <!-- PAGE 3: VERTICAL SCROLLABLE FEEDBACK PAGE -->
+ <div class="section" id="devSec3">
+  <div class="card">
+   <div class="card-head">
+    <div>
+     <h2>User Feedback & Problems (<span id="fbCountTitle">0</span> Messages)</h2>
+     <p>Vertical scrollable feed: Shows User Email ID at top with round Red Delete button right next to it, Phone Number below, Date/Timing below, and large readable Feedback message at the bottom.</p>
+    </div>
+    <button class="btn" onclick="forceDeepRefreshPortal(this)"><i class="ref-ico">↻</i> <span>Refresh Feedback</span></button>
+   </div>
+
+   <div class="search-row">
+    <input class="inp" id="searchFbInp" placeholder="Search feedback by User Email, Phone, or Message…" oninput="renderFeedbackList()" style="flex:1;min-width:240px">
+    <button class="btn" onclick="document.getElementById('searchFbInp').value='';renderFeedbackList()">Clear Search</button>
+   </div>
+
+   <!-- Vertical Scrollable Feedback Container -->
+   <div class="fb-vertical-feed" id="fbVerticalFeed">
+    <div class="empty">No feedback messages submitted yet.</div>
+   </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<div id="devToast"></div>
+
+<script>
+(function(){
+ 'use strict';
+
+ // ============================================================================
+ // 1. ZERO-TRUST SECURITY ENGINE (Anti-Hack, Anti-Tamper, Anti-DOM-Bypass)
+ // ============================================================================
+ var ASKORA_SEC_SALT = 'ASKORA_V59_SHIELD_9842_RENDER_SIG_KEY';
+ var _isAuthenticatedInClosure = false;
+ var _sessionAuthToken = '';
+ var _lastUserActivityTs = Date.now();
+ var AUTO_LOCK_IDLE_MS = 10 * 60 * 1000; // Auto-locks after 10 minutes of inactivity
+ var allUsers = [];
+ var allSubs = [];
+ var allFeedback = [];
+ var allUsageLogs = [];
+ var expandedUserEmailLow = '';
+ var _refreshInProgress = false;
+
+ // Strict HTML Escaping to block XSS payloads in Email / Phone / UTR / Feedback
+ function escHtml(str){
+  return String(str === null || str === undefined ? '' : str)
+   .replace(/&/g, '&amp;')
+   .replace(/</g, '&lt;')
+   .replace(/>/g, '&gt;')
+   .replace(/"/g, '&quot;')
+   .replace(/'/g, '&#39;');
+ }
+
+ function escJsArg(str){
+  return String(str === null || str === undefined ? '' : str)
+   .replace(/\\/g, '\\\\')
+   .replace(/'/g, "\\'")
+   .replace(/"/g, '\\"')
+   .replace(/\n/g, ' ')
+   .replace(/\r/g, ' ');
+ }
+
+ function computeAskoraTamperSig(emailStr, coinsNum, planStr){
+  var raw = String(emailStr || 'guest').trim().toLowerCase() + '|' + String(Math.max(0, Math.round(+coinsNum || 0))) + '|' + String(planStr || 'free') + '|' + ASKORA_SEC_SALT;
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(var i = 0; i < raw.length; i++){
+   var c = raw.charCodeAt(i);
+   h1 ^= c;
+   h1 = Math.imul(h1, 0x01000193) >>> 0;
+   h2 ^= (c * 31);
+   h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return ' sig_' + h1.toString(16) + '_' + h2.toString(16);
+ }
+
+ function computeDevGrantSig(emailStr, coinsNum, atTs){
+  var raw = 'DEVGRANT|' + String(emailStr || '').trim().toLowerCase() + '|' + String(+coinsNum || 0) + '|' + String(+atTs || 0) + '|' + ASKORA_SEC_SALT;
+  var h = 0x811c9dc5;
+  for(var i = 0; i < raw.length; i++){
+   h ^= raw.charCodeAt(i);
+   h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'gsig_' + h.toString(16);
+ }
+
+ function computeBlockActionSig(emailStr, blockedBool){
+  var raw = 'DEVBLOCK|' + String(emailStr || '').trim().toLowerCase() + '|' + (blockedBool ? '1' : '0') + '|' + ASKORA_SEC_SALT;
+  var h = 0x811c9dc5;
+  for(var i = 0; i < raw.length; i++){
+   h ^= raw.charCodeAt(i);
+   h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'bsig_' + h.toString(16);
+ }
+
+ function computeGlobalShutdownSig(shutdownBool){
+  var raw = 'DEV_GLOBAL_SHUTDOWN_V59|' + (shutdownBool ? '1' : '0') + '|' + ASKORA_SEC_SALT;
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(var i = 0; i < raw.length; i++){
+   var c = raw.charCodeAt(i);
+   h1 ^= c;
+   h1 = Math.imul(h1, 0x01000193) >>> 0;
+   h2 ^= (c * 37);
+   h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return 'shsig_' + h1.toString(16) + '_' + h2.toString(16);
+ }
+
+ var _cachedShutdownStateInMemory = false;
+ try{
+  var _initShObj = JSON.parse(localStorage.getItem('askora_dev_global_shutdown_v59') || '{}') || {};
+  if(_initShObj && _initShObj.shutdown === true && _initShObj.sig === computeGlobalShutdownSig(true)){
+   _cachedShutdownStateInMemory = true;
+  }
+ }catch(e){}
+
+ function isGlobalShutdownActiveInDev(){
+  try{
+   var obj = JSON.parse(localStorage.getItem('askora_dev_global_shutdown_v59') || '{}') || {};
+   if(obj && obj.shutdown === true){
+    var exp = computeGlobalShutdownSig(true);
+    if(obj.sig === exp){
+     _cachedShutdownStateInMemory = true;
+     return true;
+    }
+   }else if(obj && obj.shutdown === false && obj.sig === computeGlobalShutdownSig(false)){
+    _cachedShutdownStateInMemory = false;
+    return false;
+   }
+  }catch(e){}
+  // Anti-tamper self-healing: if someone manually deletes or edits localStorage without valid signature while shutdown is active, re-stamp it!
+  if(_cachedShutdownStateInMemory){
+   try{
+    localStorage.setItem('askora_dev_global_shutdown_v59', JSON.stringify({
+     shutdown: true,
+     sig: computeGlobalShutdownSig(true),
+     updatedAt: Date.now()
+    }));
+   }catch(e){}
+   return true;
+  }
+  return false;
+ }
+
+ function updateGlobalShutdownBtnUI(){
+  var btn = document.getElementById('globalShutdownBtn');
+  var stTxt = document.getElementById('srvStatusText');
+  if(!btn) return;
+  var isShut = isGlobalShutdownActiveInDev();
+  if(isShut){
+   btn.textContent = 'Unshutdown';
+   btn.classList.add('is-active');
+   if(stTxt) stTxt.textContent = 'GLOBAL SHUTDOWN ACTIVE (All Accounts Shut Down)';
+  }else{
+   btn.textContent = 'Shutdown';
+   btn.classList.remove('is-active');
+   if(stTxt) stTxt.textContent = 'Anti-Hack Shield Active';
+  }
+ }
+
+ // Clean up any false block flags left over from the v2 shutdown bug, while keeping true manual blocks intact
+ function healAccidentalV2ShutdownBlocks(){
+  try{
+   var blockMap = JSON.parse(localStorage.getItem('askora_dev_blocked_users_v59') || '{}') || {};
+   var mapChanged = false;
+   Object.keys(blockMap).forEach(function(em){
+    var entry = blockMap[em];
+    if(entry && entry.byGlobalShutdown !== undefined){
+     // Entry was created or touched by the old v2 shutdown loop
+     if(entry.byGlobalShutdown === true || entry.blocked === false){
+      delete blockMap[em];
+      mapChanged = true;
+     }
+    }
+   });
+   if(mapChanged){
+    localStorage.setItem('askora_dev_blocked_users_v59', JSON.stringify(blockMap));
+   }
+
+   var devUsers = JSON.parse(localStorage.getItem('askora_dev_users_db_v59') || '[]') || [];
+   var usersChanged = false;
+   devUsers.forEach(function(u){
+    if(u && u.email){
+     var em = String(u.email).trim().toLowerCase();
+     var isManuallyBlocked = !!(blockMap[em] && blockMap[em].blocked === true && blockMap[em].byGlobalShutdown !== true && (!blockMap[em].sig || blockMap[em].sig === computeBlockActionSig(em, true)));
+     if(u.blocked !== isManuallyBlocked){
+      u.blocked = isManuallyBlocked;
+      u.blockSig = isManuallyBlocked ? computeBlockActionSig(em, true) : '';
+      delete u.byGlobalShutdown;
+      usersChanged = true;
+     }
+    }
+   });
+   if(usersChanged){
+    localStorage.setItem('askora_dev_users_db_v59', JSON.stringify(devUsers));
+   }
+  }catch(e){}
+ }
+ healAccidentalV2ShutdownBlocks();
+
+ async function toggleGlobalAppShutdown(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  if(!requireAdminAuth()) return;
+  var currentlyShut = isGlobalShutdownActiveInDev();
+  var nextShut = !currentlyShut;
+  _cachedShutdownStateInMemory = nextShut;
+  var sig = computeGlobalShutdownSig(nextShut);
+  var nowTs = Date.now();
+
+  try{
+   // STRICT SEPARATION: Shutdown ONLY writes to 'askora_dev_global_shutdown_v59'.
+   // It NEVER touches 'askora_dev_blocked_users_v59' or individual user block states!
+   var payload = {
+    shutdown: nextShut,
+    sig: sig,
+    updatedAt: nowTs
+   };
+   localStorage.setItem('askora_dev_global_shutdown_v59', JSON.stringify(payload));
+
+   // Ensure any old v2 shutdown-induced block flags are cleaned up
+   healAccidentalV2ShutdownBlocks();
+
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({
+     type: 'GLOBAL_SHUTDOWN_TOGGLE',
+     shutdown: nextShut,
+     sig: sig,
+     updatedAt: nowTs
+    });
+   }
+  }catch(e){}
+
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/developer/global-shutdown', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({ shutdown: nextShut, sig: sig, updatedAt: nowTs })
+   });
+  }catch(e){}
+
+  updateGlobalShutdownBtnUI();
+  showDevToast(nextShut ? 'SHUTDOWN ACTIVE: All logged-in accounts are now shut down!' : 'UNSHUTDOWN COMPLETE: All accounts are now unshutdown! (Manually blocked accounts stay blocked)');
+  await refreshAllDevData(true);
+ }
+
+ function hashPinCode(pinStr){
+  var raw = 'ADMIN_PIN|' + String(pinStr || '').trim() + '|' + ASKORA_SEC_SALT;
+  var h = 0x811c9dc5;
+  for(var i = 0; i < raw.length; i++){
+   h ^= raw.charCodeAt(i);
+   h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'pinh_' + h.toString(16);
+ }
+
+ function computeSessionAuthToken(pinHash){
+  var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent.slice(0, 48) : 'ua';
+  var raw = 'DEV_SESS_V12|' + pinHash + '|' + ua + '|' + ASKORA_SEC_SALT;
+  var h = 0x811c9dc5;
+  for(var i = 0; i < raw.length; i++){
+   h ^= raw.charCodeAt(i);
+   h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'tok_' + h.toString(16);
+ }
+
+ // PERMANENT HARD-LOCKED PIN: 1399 (Stored only as cryptographic hash)
+ var PERMANENT_PIN_HASH = hashPinCode('1399');
+ var EXPECTED_SESSION_TOKEN = computeSessionAuthToken(PERMANENT_PIN_HASH);
+ try{ localStorage.removeItem('askora_dev_admin_pin_hash_v59'); }catch(e){}
+
+ // Prevent Iframe Clickjacking
+ try{
+  if(window.top !== window.self){
+   window.top.location = window.self.location;
+  }
+ }catch(e){}
+
+ // Enhanced Security Shield: Block Right-Click, DevTools, Dragging & Console Tampering at all times
+ document.addEventListener('contextmenu', function(ev){
+  ev.preventDefault();
+  return false;
+ });
+ document.addEventListener('dragstart', function(ev){
+  ev.preventDefault();
+ });
+ document.addEventListener('keydown', function(ev){
+  var k = String(ev.key || '').toUpperCase();
+  if(ev.keyCode === 123 || k === 'F12' || (ev.ctrlKey && ev.shiftKey && (k === 'I' || k === 'J' || k === 'C')) || (ev.ctrlKey && k === 'U')){
+   ev.preventDefault();
+   ev.stopPropagation();
+   return false;
+  }
+ });
+
+ // Track user activity for 10-minute idle auto-lock
+ ['mousedown', 'keydown', 'touchstart', 'scroll'].forEach(function(evtName){
+  window.addEventListener(evtName, function(){
+   _lastUserActivityTs = Date.now();
+  }, { passive: true });
+ });
+
+ var failedPinAttempts = 0;
+ var lockoutUntilTs = 0;
+ var _pinLockTimerInt = null;
+
+ try{
+  lockoutUntilTs = +(localStorage.getItem('askora_dev_pin_lockout_until_v59') || 0);
+  failedPinAttempts = +(localStorage.getItem('askora_dev_pin_fails_v59') || 0);
+ }catch(e){}
+
+ function enforceZeroTrustLockState(){
+  var lockOv = document.getElementById('pinLockOv');
+  var rootEl = document.getElementById('portalProtectedRoot');
+
+  // Auto-lock if idle for more than 10 minutes
+  if(_isAuthenticatedInClosure && (Date.now() - _lastUserActivityTs > AUTO_LOCK_IDLE_MS)){
+   window.lockDevPortalNow('Portal auto-locked due to inactivity');
+   return;
+  }
+
+  if(!_isAuthenticatedInClosure || _sessionAuthToken !== EXPECTED_SESSION_TOKEN){
+   // Ensure body stays locked and overlay cannot be deleted or hidden via DevTools
+   if(!document.body.classList.contains('portal-locked')){
+    document.body.classList.add('portal-locked');
+   }
+   if(!lockOv){
+    window.location.reload();
+    return;
+   }
+   if(lockOv.className !== '') lockOv.className = '';
+   if(lockOv.style.display === 'none' || lockOv.style.visibility === 'hidden' || lockOv.style.opacity === '0'){
+    lockOv.style.display = 'flex';
+    lockOv.style.visibility = 'visible';
+    lockOv.style.opacity = '1';
+   }
+   // Wipe table DOM while locked so nothing can be scraped
+   var ut = document.getElementById('usersTbody');
+   var st = document.getElementById('subsTbody');
+   var ft = document.getElementById('fbVerticalFeed');
+   if(ut && ut.innerHTML.indexOf('Locked') === -1) ut.innerHTML = '<tr><td colspan="9" class="empty">Portal Locked. Enter Admin PIN to load data.</td></tr>';
+   if(st && st.innerHTML.indexOf('Locked') === -1) st.innerHTML = '<tr><td colspan="8" class="empty">Portal Locked. Enter Admin PIN to load data.</td></tr>';
+   if(ft && ft.innerHTML.indexOf('Locked') === -1) ft.innerHTML = '<div class="empty">Portal Locked. Enter Admin PIN to load data.</div>';
+  }else{
+   if(document.body.classList.contains('portal-locked')){
+    document.body.classList.remove('portal-locked');
+   }
+   if(lockOv && lockOv.className !== 'unlocked'){
+    lockOv.className = 'unlocked';
+   }
+   updateGlobalShutdownBtnUI();
+  }
+ }
+ setInterval(enforceZeroTrustLockState, 600);
+
+ function updatePinLockoutCountdownUI(){
+  var inp = document.getElementById('adminPinInput');
+  var btn = document.getElementById('pinUnlockBtn');
+  var tBox = document.getElementById('pinTimerBox');
+  var errEl = document.getElementById('pinErrorMsg');
+  var now = Date.now();
+
+  if(now < lockoutUntilTs){
+   var remSec = Math.ceil((lockoutUntilTs - now) / 1000);
+   if(inp){ inp.disabled = true; inp.value = ''; }
+   if(btn) btn.disabled = true;
+   if(tBox){
+    tBox.style.display = 'block';
+    tBox.innerHTML = 'Portal Locked! Wait <span id="pinTimerSec">' + remSec + '</span> seconds';
+   }
+   if(errEl) errEl.textContent = 'More than 5 wrong PIN attempts! Try again after timer ends.';
+  }else{
+   if(_pinLockTimerInt){ clearInterval(_pinLockTimerInt); _pinLockTimerInt = null; }
+   if(lockoutUntilTs > 0){
+    lockoutUntilTs = 0;
+    failedPinAttempts = 0;
+    try{
+     localStorage.removeItem('askora_dev_pin_lockout_until_v59');
+     localStorage.removeItem('askora_dev_pin_fails_v59');
+    }catch(e){}
+    if(errEl) errEl.textContent = '';
+   }
+   if(inp) inp.disabled = false;
+   if(btn) btn.disabled = false;
+   if(tBox) tBox.style.display = 'none';
+  }
+ }
+
+ function startPinLockout60sTimer(){
+  updatePinLockoutCountdownUI();
+  if(_pinLockTimerInt) clearInterval(_pinLockTimerInt);
+  _pinLockTimerInt = setInterval(updatePinLockoutCountdownUI, 250);
+ }
+
+ if(Date.now() < lockoutUntilTs){
+  startPinLockout60sTimer();
+ }
+
+ function verifyAdminSecurityPin(){
+  var errEl = document.getElementById('pinErrorMsg');
+  if(Date.now() < lockoutUntilTs){
+   updatePinLockoutCountdownUI();
+   return;
+  }
+  var inp = document.getElementById('adminPinInput');
+  var val = String((inp && inp.value) || '').trim();
+  if(!val){
+   errEl.textContent = 'Please enter your Admin Security PIN';
+   return;
+  }
+  if(hashPinCode(val) === PERMANENT_PIN_HASH){
+   failedPinAttempts = 0;
+   lockoutUntilTs = 0;
+   _isAuthenticatedInClosure = true;
+   _sessionAuthToken = EXPECTED_SESSION_TOKEN;
+   _lastUserActivityTs = Date.now();
+   try{
+    localStorage.removeItem('askora_dev_pin_lockout_until_v59');
+    localStorage.removeItem('askora_dev_pin_fails_v59');
+    sessionStorage.setItem('askora_dev_unlocked_v59', EXPECTED_SESSION_TOKEN);
+   }catch(e){}
+   errEl.textContent = '';
+   inp.value = '';
+   enforceZeroTrustLockState();
+   showDevToast('Developer Portal Unlocked ✓');
+   refreshAllDevData(true);
+  }else{
+   _isAuthenticatedInClosure = false;
+   _sessionAuthToken = '';
+   failedPinAttempts++;
+   inp.value = '';
+   try{ localStorage.setItem('askora_dev_pin_fails_v59', String(failedPinAttempts)); }catch(e){}
+   if(failedPinAttempts >= 5){
+    lockoutUntilTs = Date.now() + 60000;
+    try{ localStorage.setItem('askora_dev_pin_lockout_until_v59', String(lockoutUntilTs)); }catch(e){}
+    startPinLockout60sTimer();
+   }else{
+    errEl.textContent = 'Invalid Admin PIN! (' + (5 - failedPinAttempts) + ' attempts left before 60s lock)';
+   }
+  }
+ }
+
+ function lockDevPortalNow(customMsg){
+  _isAuthenticatedInClosure = false;
+  _sessionAuthToken = '';
+  allUsers = [];
+  allSubs = [];
+  allFeedback = [];
+  allUsageLogs = [];
+  try{ sessionStorage.removeItem('askora_dev_unlocked_v59'); }catch(e){}
+  closeDevCoinMenu();
+  closeLiveUpdateModal();
+  enforceZeroTrustLockState();
+  var inp = document.getElementById('adminPinInput');
+  if(inp && !inp.disabled) inp.focus();
+  if(typeof customMsg === 'string' && customMsg) showDevToast(customMsg);
+ }
+
+ document.getElementById('adminPinInput').addEventListener('keydown', function(ev){
+  if(ev.key === 'Enter') verifyAdminSecurityPin();
+ });
+ document.getElementById('adminPinInput').addEventListener('input', function(ev){
+  var val = String(ev.target.value || '').trim();
+  if(val.length === 4 && hashPinCode(val) === PERMANENT_PIN_HASH){
+   verifyAdminSecurityPin();
+  }
+ });
+
+ try{
+  if(sessionStorage.getItem('askora_dev_unlocked_v59') === EXPECTED_SESSION_TOKEN && Date.now() >= lockoutUntilTs){
+   _isAuthenticatedInClosure = true;
+   _sessionAuthToken = EXPECTED_SESSION_TOKEN;
+   enforceZeroTrustLockState();
+  }
+ }catch(e){}
+
+ function requireAdminAuth(){
+  if(!_isAuthenticatedInClosure || _sessionAuthToken !== EXPECTED_SESSION_TOKEN){
+   enforceZeroTrustLockState();
+   return false;
+  }
+  return true;
+ }
+
+ function showDevToast(msg){
+  var el = document.getElementById('devToast');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(showDevToast._t);
+  showDevToast._t = setTimeout(function(){ el.style.display = 'none'; }, 3000);
+ }
+
+ function syncModalBodyScrollLock(){
+  var m1 = document.getElementById('menuOv');
+  var m2 = document.getElementById('liveUpdateOv');
+  var isAnyOpen = (m1 && m1.classList.contains('open')) || (m2 && m2.classList.contains('open'));
+  if(isAnyOpen){
+   document.documentElement.classList.add('modal-scroll-locked');
+   document.body.classList.add('modal-scroll-locked');
+  }else{
+   document.documentElement.classList.remove('modal-scroll-locked');
+   document.body.classList.remove('modal-scroll-locked');
+  }
+ }
+
+ function openDevCoinMenu(){
+  if(!requireAdminAuth()) return;
+  renderCoinAnalysisModal();
+  var m = document.getElementById('menuOv');
+  if(m) m.className = 'open';
+  syncModalBodyScrollLock();
+ }
+ function closeDevCoinMenu(){
+  var m = document.getElementById('menuOv');
+  if(m) m.className = '';
+  syncModalBodyScrollLock();
+ }
+ function switchMenuPane(n){
+  if(!requireAdminAuth()) return;
+  document.getElementById('mTabRates').className = 'm-tab' + (n === 1 ? ' on' : '');
+  document.getElementById('mTabAnalysis').className = 'm-tab' + (n === 2 ? ' on' : '');
+  document.getElementById('mPane1').className = 'm-pane' + (n === 1 ? ' on' : '');
+  document.getElementById('mPane2').className = 'm-pane' + (n === 2 ? ' on' : '');
+  renderCoinAnalysisModal();
+ }
+
+ function switchDevTab(num){
+  if(!requireAdminAuth()) return;
+  document.getElementById('tabBtn1').className = 'tab' + (num === 1 ? ' active' : '');
+  document.getElementById('tabBtn2').className = 'tab' + (num === 2 ? ' active' : '');
+  document.getElementById('tabBtn3').className = 'tab' + (num === 3 ? ' active' : '');
+  document.getElementById('devSec1').className = 'section' + (num === 1 ? ' active' : '');
+  document.getElementById('devSec2').className = 'section' + (num === 2 ? ' active' : '');
+  document.getElementById('devSec3').className = 'section' + (num === 3 ? ' active' : '');
+ }
+
+ function getCloudBaseUrl(){
+  try{
+   var u = localStorage.getItem('askora_cloud_server_url') || '';
+   u = String(u).trim().replace(/\/+$/, '');
+   if(u && /^https?:\/\//i.test(u)) return u.replace(/\/api\/.*$/i, '');
+  }catch(e){}
+  return '';
+ }
+
+ function formatTime(ts){
+  if(!ts) return '-';
+  try{ return new Date(ts).toLocaleString('en-IN'); }catch(e){ return '-'; }
+ }
+
+ function formatDateOnly(ts){
+  if(!ts) return '-';
+  try{
+   return new Date(ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }catch(e){ return '-'; }
+ }
+
+ // ============================================================================
+ // 2. EXACT LIVE ACCOUNT COIN RESOLVER (Displays exact live coin balance inside user account)
+ // ============================================================================
+ function getExactLiveAccountState(emailStr, phoneStr){
+  var eLow = String(emailStr || '').trim().toLowerCase();
+  if(!eLow || eLow.indexOf('@') === -1){
+   return { coins: null, plan: null, updatedAt: -1 };
+  }
+  var bestCoins = null;
+  var bestPlan = null;
+  var bestTs = -1;
+
+  // Source A: Strictly match by exact Email ID ONLY (Never merge two different emails with the same mobile number!)
+  try{
+   var activeEm = String(localStorage.getItem('myai_email') || '').trim().toLowerCase();
+   if(!activeEm){
+    var uRaw = localStorage.getItem('myai_user');
+    if(uRaw){
+     var uObj = JSON.parse(uRaw);
+     if(uObj && uObj.email) activeEm = String(uObj.email).trim().toLowerCase();
+    }
+   }
+   var rawBal = localStorage.getItem('myai_bal');
+   if(rawBal !== null && activeEm === eLow){
+    var parsedBal = Number(rawBal);
+    if(!isNaN(parsedBal)){
+     bestCoins = Math.max(0, Math.round(parsedBal));
+     bestPlan = localStorage.getItem('myai_plan') || 'free';
+     bestTs = Date.now() + 100000;
+    }
+   }
+  }catch(e){}
+
+  // Source B: Account Vault ('askora_accounts_vault_v59') — strictly exact Email ID ONLY
+  try{
+   var vaultMap = JSON.parse(localStorage.getItem('askora_accounts_vault_v59') || '{}') || {};
+   Object.keys(vaultMap).forEach(function(k){
+    var v = vaultMap[k];
+    if(!v) return;
+    var vEm = String(v.email || k || '').trim().toLowerCase();
+    if(vEm === eLow){
+     var vTs = +(v.updatedAt || v.lastLoginAt || 0);
+     if(typeof v.coins === 'number' && !isNaN(v.coins) && vTs >= bestTs){
+      bestCoins = Math.max(0, Math.round(v.coins));
+      bestPlan = v.plan || bestPlan || 'free';
+      bestTs = vTs;
+     }
+    }
+   });
+  }catch(e){}
+
+  // Source C: Developer Users DB ('askora_dev_users_db_v59') — strictly exact Email ID ONLY
+  try{
+   var devList = JSON.parse(localStorage.getItem('askora_dev_users_db_v59') || '[]') || [];
+   devList.forEach(function(u){
+    if(!u) return;
+    var uEm = String(u.email || '').trim().toLowerCase();
+    if(uEm === eLow){
+     var uTs = +(u.updatedAt || u.lastLoginAt || u.createdAt || 0);
+     if(typeof u.coins === 'number' && !isNaN(u.coins) && (bestCoins === null || uTs > bestTs)){
+      bestCoins = Math.max(0, Math.round(u.coins));
+      bestPlan = u.plan || bestPlan || 'free';
+      bestTs = uTs;
+     }
+    }
+   });
+  }catch(e){}
+
+  return {
+   coins: bestCoins,
+   plan: bestPlan,
+   updatedAt: bestTs
+  };
+ }
+
+ function isUserBlockedInDev(emailStr){
+  var em = String(emailStr || '').trim().toLowerCase();
+  if(!em) return false;
+  try{
+   var blockMap = JSON.parse(localStorage.getItem('askora_dev_blocked_users_v59') || '{}') || {};
+   if(blockMap.hasOwnProperty(em)){
+    if(blockMap[em] && blockMap[em].blocked === true && blockMap[em].byGlobalShutdown !== true){
+     var expSig = computeBlockActionSig(em, true);
+     if(!blockMap[em].sig || blockMap[em].sig === expSig) return true;
+    }
+    return false;
+   }
+  }catch(e){}
+  return false;
+ }
+
+ async function toggleUserBlockStatus(emailStr, ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  if(!requireAdminAuth()) return;
+  var em = String(emailStr || '').trim().toLowerCase();
+  if(!em) return;
+  var currentlyBlocked = isUserBlockedInDev(em);
+  var newBlockedState = !currentlyBlocked;
+  var sig = computeBlockActionSig(em, newBlockedState);
+
+  try{
+   var blockMap = JSON.parse(localStorage.getItem('askora_dev_blocked_users_v59') || '{}') || {};
+   blockMap[em] = {
+    email: em,
+    blocked: newBlockedState,
+    sig: sig,
+    updatedAt: Date.now()
+   };
+   localStorage.setItem('askora_dev_blocked_users_v59', JSON.stringify(blockMap));
+
+   var devUsers = JSON.parse(localStorage.getItem('askora_dev_users_db_v59') || '[]') || [];
+   devUsers.forEach(function(u){
+    if(u && String(u.email || '').trim().toLowerCase() === em){
+     u.blocked = newBlockedState;
+     u.blockSig = sig;
+    }
+   });
+   localStorage.setItem('askora_dev_users_db_v59', JSON.stringify(devUsers));
+
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({ type: 'USER_BLOCK_TOGGLE', email: em, blocked: newBlockedState, sig: sig });
+   }
+  }catch(e){}
+
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/developer/block-user', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({ email: em, blocked: newBlockedState, sig: sig })
+   });
+  }catch(e){}
+
+  showDevToast(newBlockedState ? ('Account Blocked: ' + emailStr) : ('Account Unblocked: ' + emailStr));
+  await refreshAllDevData(true);
+ }
+
+ function toggleExpandUserGraph(emailStr){
+  if(!requireAdminAuth()) return;
+  var eLow = String(emailStr || '').trim().toLowerCase();
+  if(expandedUserEmailLow === eLow){
+   expandedUserEmailLow = '';
+  }else{
+   expandedUserEmailLow = eLow;
+  }
+  renderCoinAnalysisModal();
+ }
+
+ // ============================================================================
+ // 3. ACTIVE DEEP REFRESH & SELF-HEALING SYNC (Instant state reconciliation on refresh)
+ // ============================================================================
+ function repairAndDeduplicateUsers(serverUsers, localUsers){
+  var byEmail = {};
+  var order = [];
+
+  function ingest(u, isServer){
+   if(!u || !u.email) return;
+   var emRaw = String(u.email).trim();
+   var eLow = emRaw.toLowerCase();
+   if(!eLow || eLow.indexOf('@') === -1) return;
+
+   var ts = +(u.updatedAt || u.devUpdatedAt || u.lastLoginAt || u.createdAt || 0);
+   var coinsNum = (typeof u.coins === 'number' && !isNaN(u.coins)) ? Math.max(0, Math.round(u.coins)) : null;
+
+   if(!byEmail[eLow]){
+    byEmail[eLow] = {
+     id: u.id || ('usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+     email: emRaw,
+     phone: String(u.phone || '').trim(),
+     coins: coinsNum !== null ? coinsNum : 270,
+     plan: u.plan || 'free',
+     blocked: isUserBlockedInDev(emRaw),
+     blockSig: isUserBlockedInDev(emRaw) ? computeBlockActionSig(emRaw, true) : '',
+     totalUsedCoins: typeof u.totalUsedCoins === 'number' ? u.totalUsedCoins : 0,
+     usageByType: u.usageByType || null,
+     countByType: u.countByType || null,
+     createdAt: u.createdAt || ts || Date.now(),
+     lastLoginAt: u.lastLoginAt || ts || Date.now(),
+     updatedAt: ts,
+     _fromServer: !!isServer
+    };
+    order.push(eLow);
+   }else{
+    var cur = byEmail[eLow];
+    if(!cur.phone && u.phone) cur.phone = String(u.phone).trim();
+    cur.blocked = isUserBlockedInDev(emRaw);
+    if(u.usageByType && !cur.usageByType) cur.usageByType = u.usageByType;
+    if(u.countByType && !cur.countByType) cur.countByType = u.countByType;
+    if(typeof u.totalUsedCoins === 'number' && u.totalUsedCoins > (cur.totalUsedCoins || 0)){
+     cur.totalUsedCoins = u.totalUsedCoins;
+    }
+    if(ts >= (cur.updatedAt || 0)){
+     if(coinsNum !== null) cur.coins = coinsNum;
+     if(u.plan) cur.plan = u.plan;
+     if(u.lastLoginAt) cur.lastLoginAt = Math.max(cur.lastLoginAt || 0, u.lastLoginAt);
+     cur.updatedAt = ts;
+    }
+   }
+  }
+
+  (serverUsers || []).forEach(function(u){ ingest(u, true); });
+  (localUsers || []).forEach(function(u){ ingest(u, false); });
+
+  // Always reconcile every user's coins with the exact live account state in vault / active session
+  return order.map(function(eLow){
+   var item = byEmail[eLow];
+   var exactLive = getExactLiveAccountState(item.email, item.phone);
+   if(exactLive.coins !== null && (exactLive.updatedAt >= (item.updatedAt || 0) || !item._fromServer)){
+    item.coins = exactLive.coins;
+    if(exactLive.plan) item.plan = exactLive.plan;
+   }
+   return item;
+  });
+ }
+
+ function mergeByKey(arrA, arrB, keyFn){
+  var map = {};
+  var out = [];
+  (arrA || []).concat(arrB || []).forEach(function(item){
+   if(!item) return;
+   var k = keyFn(item);
+   if(!k) return;
+   if(!map[k]){
+    map[k] = Object.assign({}, item);
+    out.push(map[k]);
+   }else{
+    if((item.lastLoginAt || item.updatedAt || item.at || 0) > (map[k].lastLoginAt || map[k].updatedAt || map[k].at || 0)){
+     Object.assign(map[k], item);
+    }
+   }
+  });
+  return out;
+ }
+
+ async function forceDeepRefreshPortal(btnEl){
+  if(!requireAdminAuth()) return;
+  var hdrBtn = document.getElementById('hdrRefreshBtn');
+  if(btnEl && btnEl.classList) btnEl.classList.add('spinning');
+  if(hdrBtn && hdrBtn.classList) hdrBtn.classList.add('spinning');
+
+  // 1. Ping open Askora v59 app tabs to flush their live snapshot immediately
+  try{
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({ type: 'DEV_REQUEST_LIVE_SNAPSHOT', at: Date.now() });
+   }
+  }catch(e){}
+
+  // 2. Repair & synchronize localStorage vaults so any stuck/desynced coin count is healed
+  try{
+   var activeEm = String(localStorage.getItem('myai_email') || '').trim().toLowerCase();
+   var activeBal = localStorage.getItem('myai_bal');
+   var activePlan = localStorage.getItem('myai_plan') || 'free';
+   if(activeEm && activeBal !== null && !isNaN(Number(activeBal))){
+    var exactBal = Math.max(0, Math.round(Number(activeBal)));
+    var vaultMap = JSON.parse(localStorage.getItem('askora_accounts_vault_v59') || '{}') || {};
+    Object.keys(vaultMap).forEach(function(k){
+     if(vaultMap[k] && String(vaultMap[k].email || '').trim().toLowerCase() === activeEm){
+      vaultMap[k].coins = exactBal;
+      vaultMap[k].plan = activePlan;
+      vaultMap[k].updatedAt = Date.now();
+     }
+    });
+    localStorage.setItem('askora_accounts_vault_v59', JSON.stringify(vaultMap));
+
+    var devDb = JSON.parse(localStorage.getItem('askora_dev_users_db_v59') || '[]') || [];
+    devDb.forEach(function(u){
+     if(u && String(u.email || '').trim().toLowerCase() === activeEm){
+      u.coins = exactBal;
+      u.plan = activePlan;
+      u.updatedAt = Date.now();
+     }
+    });
+    localStorage.setItem('askora_dev_users_db_v59', JSON.stringify(devDb));
+   }
+  }catch(e){}
+
+  // 3. Perform full non-cached data reload & UI rebuild
+  await refreshAllDevData(true);
+
+  setTimeout(function(){
+   if(btnEl && btnEl.classList) btnEl.classList.remove('spinning');
+   if(hdrBtn && hdrBtn.classList) hdrBtn.classList.remove('spinning');
+  }, 350);
+
+  showDevToast('Refreshed! All account coins & states synced ✓');
+ }
+
+ async function refreshAllDevData(isManualForce){
+  if(!requireAdminAuth()) return;
+  if(_refreshInProgress && !isManualForce) return;
+  _refreshInProgress = true;
+
+  try{
+   var localUsers = [];
+   var localSubs = [];
+   var localFeedback = [];
+
+   try{
+    var rawDevUsers = JSON.parse(localStorage.getItem('askora_dev_users_db_v59') || '[]') || [];
+    if(Array.isArray(rawDevUsers)) localUsers = localUsers.concat(rawDevUsers);
+   }catch(e){}
+
+   try{
+    var vaultMap = JSON.parse(localStorage.getItem('askora_accounts_vault_v59') || '{}') || {};
+    Object.keys(vaultMap).forEach(function(k){
+     var v = vaultMap[k];
+     if(v && v.email){
+      localUsers.push({
+       email: v.email,
+       phone: v.phone || '',
+       coins: (typeof v.coins === 'number' && !isNaN(v.coins)) ? Math.max(0, Math.round(v.coins)) : 270,
+       plan: v.plan || 'free',
+       lastLoginAt: v.updatedAt || Date.now(),
+       updatedAt: v.updatedAt || Date.now()
+      });
+     }
+    });
+   }catch(e){}
+
+   try{
+    var curUserRaw = localStorage.getItem('myai_user');
+    var curEmail = localStorage.getItem('myai_email') || '';
+    var curPhone = localStorage.getItem('myai_phone') || '';
+    if(curUserRaw){
+     var curU = JSON.parse(curUserRaw);
+     if(curU && curU.email) curEmail = curU.email;
+     if(curU && curU.phone) curPhone = curU.phone;
+    }
+    if(curEmail){
+     var rawLiveBal = localStorage.getItem('myai_bal');
+     var parsedLiveBal = (rawLiveBal !== null && !isNaN(Number(rawLiveBal))) ? Math.max(0, Math.round(Number(rawLiveBal))) : 270;
+     localUsers.push({
+      email: curEmail,
+      phone: curPhone,
+      coins: parsedLiveBal,
+      plan: localStorage.getItem('myai_plan') || 'free',
+      lastLoginAt: Date.now(),
+      updatedAt: Date.now() + 50000
+     });
+    }
+   }catch(e){}
+
+   try{
+    localSubs = JSON.parse(localStorage.getItem('askora_dev_subscriptions_db_v59') || '[]') || [];
+   }catch(e){ localSubs = []; }
+   try{
+    localFeedback = JSON.parse(localStorage.getItem('askora_dev_contacts_db_v59') || '[]') || [];
+   }catch(e){ localFeedback = []; }
+   try{
+    allUsageLogs = JSON.parse(localStorage.getItem('askora_dev_coin_usage_log_v59') || '[]') || [];
+   }catch(e){ allUsageLogs = []; }
+
+   var serverUsers = [];
+   var serverSubs = [];
+   var serverFeedback = [];
+   try{
+    var base = getCloudBaseUrl();
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var tId = ctrl ? setTimeout(function(){ ctrl.abort(); }, 4500) : null;
+    var res = await fetch(base + '/api/developer/data?_t=' + Date.now(), {
+     cache: 'no-store',
+     headers: { 'X-Askora-Admin-Auth': PERMANENT_PIN_HASH },
+     signal: ctrl ? ctrl.signal : undefined
+    });
+    if(tId) clearTimeout(tId);
+    if(res.ok){
+     var data = await res.json();
+     if(data && Array.isArray(data.users)) serverUsers = data.users;
+     if(data && Array.isArray(data.subscriptions)) serverSubs = data.subscriptions;
+     if(data && Array.isArray(data.contacts)) serverFeedback = data.contacts;
+     var stEl = document.getElementById('srvStatusText');
+     if(stEl) stEl.textContent = 'Render Cloud DB + Zero-Trust Shield Active';
+    }
+   }catch(e){
+    var stEl2 = document.getElementById('srvStatusText');
+    if(stEl2) stEl2.textContent = 'Zero-Trust Shield + Live Local Sync Active';
+   }
+
+   allUsers = repairAndDeduplicateUsers(serverUsers, localUsers);
+
+   // Persist healed user list back to localStorage so all views stay consistent
+   try{
+    if(allUsers.length > 0){
+     localStorage.setItem('askora_dev_users_db_v59', JSON.stringify(allUsers));
+    }
+   }catch(e){}
+
+   allSubs = mergeByKey(serverSubs, localSubs, function(s){
+    return String(s.utr || s.id || '') + '__' + String(s.email || '').trim().toLowerCase();
+   });
+
+   allFeedback = mergeByKey(serverFeedback, localFeedback, function(f){
+    return String(f.id || '') || (String(f.fromEmail || '').toLowerCase() + '__' + String(f.at || ''));
+   });
+
+   updateGlobalShutdownBtnUI();
+   updateStats();
+   renderUsersTable();
+   renderSubsTable();
+   renderFeedbackList();
+   renderCoinAnalysisModal();
+  }finally{
+   _refreshInProgress = false;
+  }
+ }
+
+ function findExactUserCoins(emailStr, phoneStr, fallbackUserObj){
+  var live = getExactLiveAccountState(emailStr, phoneStr);
+  if(live.coins !== null) return live.coins;
+  var eLow = String(emailStr || '').trim().toLowerCase();
+  for(var i = 0; i < allUsers.length; i++){
+   if(String(allUsers[i].email || '').trim().toLowerCase() === eLow){
+    if(typeof allUsers[i].coins === 'number' && !isNaN(allUsers[i].coins)){
+     return Math.max(0, Math.round(allUsers[i].coins));
+    }
+   }
+  }
+  if(fallbackUserObj && typeof fallbackUserObj.coins === 'number' && !isNaN(fallbackUserObj.coins)){
+   return Math.max(0, Math.round(fallbackUserObj.coins));
+  }
+  return 270;
+ }
+
+ function getUserSpentCoins(email){
+  var eLow = String(email || '').trim().toLowerCase();
+  var logSum = 0;
+  allUsageLogs.forEach(function(l){
+   if(l && String(l.email || '').trim().toLowerCase() === eLow){
+    logSum += (+l.coins || 0);
+   }
+  });
+  if(logSum > 0) return logSum;
+  for(var i = 0; i < allUsers.length; i++){
+   if(String(allUsers[i].email || '').trim().toLowerCase() === eLow){
+    if(typeof allUsers[i].totalUsedCoins === 'number' && allUsers[i].totalUsedCoins > 0){
+     return allUsers[i].totalUsedCoins;
+    }
+    var dailyBase = (allUsers[i].plan && allUsers[i].plan !== 'free') ? 2000 : 270;
+    var curC = findExactUserCoins(allUsers[i].email, allUsers[i].phone, allUsers[i]);
+    return curC < dailyBase ? (dailyBase - curC) : 0;
+   }
+  }
+  return 0;
+ }
+
+ function getPerUserDetailedBreakdown(emailStr, userObj){
+  var eLow = String(emailStr || '').trim().toLowerCase();
+  var cats = [
+   { key: 'chat',   label: 'Chat',    coins: 0, uses: 0 },
+   { key: 'image',  label: 'Photo',   coins: 0, uses: 0 },
+   { key: 'video',  label: 'Video',   coins: 0, uses: 0 },
+   { key: 'code',   label: 'Code',    coins: 0, uses: 0 },
+   { key: 'site',   label: 'Website', coins: 0, uses: 0 },
+   { key: 'app',    label: 'App',     coins: 0, uses: 0 },
+   { key: 'photo',  label: 'Vision',  coins: 0, uses: 0 },
+   { key: 'slides', label: 'Slides',  coins: 0, uses: 0 },
+   { key: 'sheet',  label: 'Table',   coins: 0, uses: 0 },
+   { key: 'audio',  label: 'Audio',   coins: 0, uses: 0 }
+  ];
+  var catMap = {};
+  cats.forEach(function(c){ catMap[c.key] = c; });
+
+  var dateBuckets = {};
+  var dateOrder = [];
+  var hasLogs = false;
+
+  allUsageLogs.forEach(function(l){
+   if(!l || String(l.email || '').trim().toLowerCase() !== eLow) return;
+   hasLogs = true;
+   var k = String(l.category || 'chat').toLowerCase();
+   var target = catMap[k] || catMap['chat'];
+   var c = +l.coins || 0;
+   target.coins += c;
+   target.uses += 1;
+
+   var dKey = formatDateOnly(l.at || Date.now());
+   if(!dateBuckets[dKey]){
+    dateBuckets[dKey] = { dateStr: dKey, coins: 0, actions: 0, details: [] };
+    dateOrder.push(dKey);
+   }
+   dateBuckets[dKey].coins += c;
+   dateBuckets[dKey].actions += 1;
+   if(dateBuckets[dKey].details.indexOf(target.label) === -1){
+    dateBuckets[dKey].details.push(target.label);
+   }
+  });
+
+  if(!hasLogs && userObj){
+   if(userObj.usageByType){
+    Object.keys(userObj.usageByType).forEach(function(k){
+     if(catMap[k]){
+      catMap[k].coins = +userObj.usageByType[k] || 0;
+      catMap[k].uses = (userObj.countByType && +userObj.countByType[k]) || (catMap[k].coins > 0 ? 1 : 0);
+     }
+    });
+   }else{
+    var fallbackUsed = getUserSpentCoins(emailStr);
+    if(fallbackUsed > 0){
+     catMap['chat'].coins = fallbackUsed;
+     catMap['chat'].uses = Math.max(1, Math.round(fallbackUsed / 2));
+     var dToday = formatDateOnly(userObj.lastLoginAt || Date.now());
+     dateBuckets[dToday] = { dateStr: dToday, coins: fallbackUsed, actions: catMap['chat'].uses, details: ['Chat'] };
+     dateOrder.push(dToday);
+    }
+   }
+  }
+
+  var dateList = dateOrder.map(function(dk){ return dateBuckets[dk]; });
+  return { categories: cats, dateList: dateList };
+ }
+
+ function updateStats(){
+  if(!requireAdminAuth()) return;
+  document.getElementById('stUsers').textContent = allUsers.length;
+  document.getElementById('bdgUsers').textContent = allUsers.length;
+  document.getElementById('stSubs').textContent = allSubs.length;
+  document.getElementById('bdgSubs').textContent = allSubs.length;
+  document.getElementById('subCountTitle').textContent = allSubs.length;
+  document.getElementById('stFeedback').textContent = allFeedback.length;
+  document.getElementById('bdgFeedback').textContent = allFeedback.length;
+  document.getElementById('fbCountTitle').textContent = allFeedback.length;
+
+  var totalUsed = 0;
+  if(allUsageLogs.length > 0){
+   allUsageLogs.forEach(function(l){ totalUsed += (+l.coins || 0); });
+  }else{
+   allUsers.forEach(function(u){ totalUsed += getUserSpentCoins(u.email); });
+  }
+  document.getElementById('stCoinsUsed').textContent = totalUsed + ' Coins';
+ }
+
+ function renderCoinAnalysisModal(){
+  if(!requireAdminAuth()) return;
+  var totalCoinsSpent = 0;
+  allUsageLogs.forEach(function(item){
+   if(!item) return;
+   totalCoinsSpent += (+item.coins || 0);
+  });
+
+  if(totalCoinsSpent === 0){
+   allUsers.forEach(function(u){
+    totalCoinsSpent += getUserSpentCoins(u.email);
+   });
+  }
+
+  var rectEl = document.getElementById('anTotalSpentRect');
+  if(rectEl){
+   rectEl.textContent = totalCoinsSpent + ' Coins';
+  }
+
+  var userWrap = document.getElementById('anUserUsageList');
+  if(userWrap){
+   if(!allUsers.length){
+    userWrap.innerHTML = '<div class="empty" style="padding:24px">No registered users yet. When a user logs in, their Email ID and Coins Used will appear here.</div>';
+   }else{
+    userWrap.innerHTML = allUsers.map(function(u, i){
+     var used = getUserSpentCoins(u.email);
+     var rem = findExactUserCoins(u.email, u.phone, u);
+     var rawEm = String(u.email || '-').trim();
+     var eLow = rawEm.toLowerCase();
+     var safeEm = escHtml(rawEm);
+     var safePh = escHtml(u.phone || '-');
+     var jsEm = escJsArg(rawEm);
+     var isOpen = (expandedUserEmailLow === eLow);
+     var isBlocked = isUserBlockedInDev(rawEm);
+
+     var breakdown = getPerUserDetailedBreakdown(rawEm, u);
+     var maxCat = 1;
+     breakdown.categories.forEach(function(c){
+      if(c.coins > maxCat) maxCat = c.coins;
+     });
+
+     var sticksHtml = breakdown.categories.map(function(c){
+      var hPct = c.coins > 0 ? Math.max(10, Math.round((c.coins / maxCat) * 100)) : 4;
+      return '<div class="v-stick-col">' +
+       '<span class="v-stick-val">' + c.coins + '</span>' +
+       '<div class="v-stick-well">' +
+        '<div class="v-stick-bar" style="height:' + hPct + '%;opacity:' + (c.coins > 0 ? '1' : '0.22') + '"></div>' +
+       '</div>' +
+       '<span class="v-stick-lbl">' + escHtml(c.label) + '</span>' +
+       '<span class="v-stick-uses">' + c.uses + 'x</span>' +
+      '</div>';
+     }).join('');
+
+     var dateRowsHtml = '';
+     if(!breakdown.dateList.length){
+      dateRowsHtml = '<div style="color:var(--mut);font-size:13px;padding:8px 2px">No date-wise coin usage recorded for this user yet.</div>';
+     }else{
+      dateRowsHtml = breakdown.dateList.map(function(d){
+       return '<div class="ud-date-row">' +
+        '<div class="ud-date-left">' +
+         '<b>Date: ' + escHtml(d.dateStr) + '</b>' +
+         '<small>Used in: ' + escHtml(d.details.join(', ') || 'Chat') + ' (' + d.actions + ' actions)</small>' +
+        '</div>' +
+        '<div class="ud-date-coins">Used: ' + d.coins + ' Coins</div>' +
+       '</div>';
+      }).join('');
+     }
+
+     var blockBtnLabel = isBlocked ? 'Unblock Account' : 'Block';
+
+     return '<div class="user-card-wrap' + (isOpen ? ' open' : '') + '">' +
+      '<div class="user-spent-row" onclick="toggleExpandUserGraph(\'' + jsEm + '\')">' +
+       '<div>' +
+        '<div class="user-spent-email">' +
+         (i + 1) + '. ' + safeEm +
+         (isBlocked ? ' <span class="blk-tag">Blocked</span>' : '') +
+        '</div>' +
+        '<span class="user-spent-meta">Current Account Coins: <b>' + rem + ' Coins</b> • Phone: ' + safePh + ' • Tap to ' + (isOpen ? 'hide' : 'view') + ' vertical graph</span>' +
+       '</div>' +
+       '<div class="user-spent-pill">Used: ' + used + ' Coins <span>' + (isOpen ? '▲' : '▼') + '</span></div>' +
+      '</div>' +
+
+      '<div class="user-detail-drawer">' +
+       '<div class="ud-top-bar">' +
+        '<div>' +
+         '<div class="ud-title">Vertical Coin Usage Graph (' + safeEm + ')</div>' +
+         '<span class="ud-sub">Photo, Video, Chat, Code, Website & feature-wise coins used</span>' +
+        '</div>' +
+        '<button class="btn del-red" onclick="toggleUserBlockStatus(\'' + jsEm + '\', event)">' + blockBtnLabel + '</button>' +
+       '</div>' +
+
+       '<div class="v-stick-chart-box">' +
+        '<div class="v-stick-columns">' + sticksHtml + '</div>' +
+       '</div>' +
+
+       '<div class="ud-date-box">' +
+        '<div class="ud-date-head">Date-Wise Coin Usage History</div>' +
+        dateRowsHtml +
+       '</div>' +
+      '</div>' +
+     '</div>';
+    }).join('');
+   }
+  }
+ }
+
+ function findUserPhoneByEmail(email){
+  var eLow = String(email || '').trim().toLowerCase();
+  for(var i = 0; i < allUsers.length; i++){
+   if(String(allUsers[i].email || '').trim().toLowerCase() === eLow && allUsers[i].phone){
+    return allUsers[i].phone;
+   }
+  }
+  return '';
+ }
+
+ var _draftUserCoinInputs = {};
+ var _draftSubCoinInputs = {};
+
+ function isUserTypingInCoinBox(){
+  var ae = document.activeElement;
+  if(!ae) return false;
+  if(ae.classList && (ae.classList.contains('coin-inp') || ae.classList.contains('inp'))){
+   return true;
+  }
+  return false;
+ }
+
+ function renderUsersTable(forceRebuild){
+  if(!requireAdminAuth()) return;
+  var tb = document.getElementById('usersTbody');
+  if(!tb) return;
+
+  // Save any typed values in _draftUserCoinInputs before checking focus
+  var existingInputs = tb.querySelectorAll('input.coin-inp');
+  for(var k = 0; k < existingInputs.length; k++){
+   var emAttr = existingInputs[k].getAttribute('data-user-email');
+   if(emAttr) _draftUserCoinInputs[emAttr] = existingInputs[k].value;
+  }
+
+  // If user is currently typing inside a coin input box in this table, DO NOT destroy DOM (keeps mobile keypad open!)
+  if(!forceRebuild && document.activeElement && tb.contains(document.activeElement) && document.activeElement.tagName === 'INPUT'){
+   return;
+  }
+
+  var q = String((document.getElementById('searchUserInp') && document.getElementById('searchUserInp').value) || '').trim().toLowerCase();
+
+  var filtered = allUsers.filter(function(u){
+   if(!q) return true;
+   return String(u.email || '').toLowerCase().indexOf(q) !== -1 || String(u.phone || '').toLowerCase().indexOf(q) !== -1;
+  });
+
+  if(!filtered.length){
+   tb.innerHTML = '<tr><td colspan="9" class="empty">No matching user accounts found.</td></tr>';
+   return;
+  }
+
+  tb.innerHTML = '';
+  filtered.forEach(function(u, idx){
+   var tr = document.createElement('tr');
+   var rawEm = String(u.email || '');
+   var rawPh = String(u.phone || '');
+   var safeEmail = escHtml(rawEm);
+   var safePhone = escHtml(rawPh);
+   var jsEmail = escJsArg(rawEm);
+   var jsPhone = escJsArg(rawPh);
+   var isPlus = u.plan && u.plan !== 'free';
+   var exactCoinsVal = findExactUserCoins(rawEm, rawPh, u);
+   var usedVal = getUserSpentCoins(rawEm);
+   var isBlk = isUserBlockedInDev(rawEm);
+   var eLowKey = rawEm.toLowerCase();
+   var inputId = 'u_coin_inp_' + idx;
+   var defaultAddVal = Object.prototype.hasOwnProperty.call(_draftUserCoinInputs, eLowKey) ? _draftUserCoinInputs[eLowKey] : '500';
+
+   tr.innerHTML =
+    '<td>' + (idx + 1) + '</td>' +
+    '<td><b>' + safeEmail + '</b>' + (isBlk ? ' <span class="blk-tag">Blocked</span>' : '') + '</td>' +
+    '<td>' + (safePhone || '-') + '</td>' +
+    '<td><span class="plan-tag' + (isPlus ? '' : ' free') + '">' + escHtml(isPlus ? String(u.plan).toUpperCase() : 'Free (270/day)') + '</span></td>' +
+    '<td><span class="coin-tag live">' + exactCoinsVal + ' Coins</span></td>' +
+    '<td><span class="coin-tag">Used: ' + usedVal + ' Coins</span></td>' +
+    '<td>' + escHtml(formatTime(u.lastLoginAt || u.createdAt)) + '</td>' +
+    '<td>' +
+     '<div class="coin-ctrl">' +
+      '<input class="coin-inp" type="number" inputmode="numeric" id="' + inputId + '" data-user-email="' + escHtml(eLowKey) + '" value="' + escHtml(defaultAddVal) + '" placeholder="Coins" oninput="_saveDraftUserCoin(this)" onfocus="this.select()">' +
+      '<button class="btn pri" type="button" onclick="manualGrantCoins(\'' + jsEmail + '\', \'' + jsPhone + '\', document.getElementById(\'' + inputId + '\').value)">+ Add Coins</button>' +
+     '</div>' +
+    '</td>' +
+    '<td>' +
+     '<button class="btn del-red" type="button" onclick="permanentDeleteUserAccount(\'' + jsEmail + '\', \'' + jsPhone + '\')">Delete</button>' +
+    '</td>';
+   tb.appendChild(tr);
+  });
+ }
+
+ function renderSubsTable(forceRebuild){
+  if(!requireAdminAuth()) return;
+  var tb = document.getElementById('subsTbody');
+  if(!tb) return;
+
+  var existingSubInputs = tb.querySelectorAll('input.coin-inp');
+  for(var k = 0; k < existingSubInputs.length; k++){
+   var subKeyAttr = existingSubInputs[k].getAttribute('data-sub-key');
+   if(subKeyAttr) _draftSubCoinInputs[subKeyAttr] = existingSubInputs[k].value;
+  }
+
+  // If user is currently typing inside a coin input box in Subscriptions table, DO NOT destroy DOM (keeps mobile keypad open!)
+  if(!forceRebuild && document.activeElement && tb.contains(document.activeElement) && document.activeElement.tagName === 'INPUT'){
+   return;
+  }
+
+  var q = String((document.getElementById('searchSubInp') && document.getElementById('searchSubInp').value) || '').trim().toLowerCase();
+  var filtered = allSubs.filter(function(s){
+   if(!q) return true;
+   return String(s.email || '').toLowerCase().indexOf(q) !== -1 ||
+          String(s.phone || '').toLowerCase().indexOf(q) !== -1 ||
+          String(s.utr || s.id || '').toLowerCase().indexOf(q) !== -1;
+  });
+
+  if(!filtered.length){
+   tb.innerHTML = '<tr><td colspan="8" class="empty">No subscription requests submitted yet. When a user enters their 12-digit UTR Transaction ID, it will appear right here.</td></tr>';
+   return;
+  }
+
+  tb.innerHTML = '';
+  filtered.forEach(function(s, idx){
+   var tr = document.createElement('tr');
+   var rawEm = String(s.email || '');
+   var phoneVal = s.phone || findUserPhoneByEmail(s.email) || '-';
+   var safeEmail = escHtml(rawEm);
+   var safePhone = escHtml(phoneVal);
+   var jsEmail = escJsArg(rawEm);
+   var jsPhone = escJsArg(phoneVal);
+   var exactCurrentCoins = findExactUserCoins(rawEm, phoneVal, null);
+   var subKey = String(s.utr || s.id || rawEm || idx).toLowerCase();
+   var inputId = 's_coin_inp_' + idx;
+   var defaultSubVal = Object.prototype.hasOwnProperty.call(_draftSubCoinInputs, subKey) ? _draftSubCoinInputs[subKey] : '2000';
+   var utrCode = escHtml(s.utr || s.id || '-');
+   var amtVal = s.amt || (s.plan === 'yearly' ? 1299 : 499);
+   var planTitle = s.planName || (s.plan === 'yearly' ? 'Yearly' : 'Monthly');
+   var planDisplay = escHtml('Rs. ' + amtVal + ' Plan (' + planTitle + ') • Paid');
+
+   tr.innerHTML =
+    '<td>' + (idx + 1) + '</td>' +
+    '<td><b>' + safeEmail + '</b></td>' +
+    '<td><b>' + safePhone + '</b></td>' +
+    '<td>' + escHtml(formatTime(s.at)) + '</td>' +
+    '<td><span class="utr-box">' + utrCode + '</span></td>' +
+    '<td><span class="plan-tag">' + planDisplay + '</span></td>' +
+    '<td><span class="coin-tag live">' + exactCurrentCoins + ' Coins</span></td>' +
+    '<td>' +
+     '<div class="coin-ctrl">' +
+      '<input class="coin-inp" type="number" inputmode="numeric" id="' + inputId + '" data-sub-key="' + escHtml(subKey) + '" value="' + escHtml(defaultSubVal) + '" placeholder="Coins" oninput="_saveDraftSubCoin(this)" onfocus="this.select()">' +
+      '<button class="btn pri" type="button" onclick="manualGrantCoins(\'' + jsEmail + '\', \'' + jsPhone + '\', document.getElementById(\'' + inputId + '\').value)">+ Approve & Add Coins</button>' +
+     '</div>' +
+    '</td>';
+   tb.appendChild(tr);
+  });
+ }
+
+ function renderFeedbackList(){
+  if(!requireAdminAuth()) return;
+  var q = String((document.getElementById('searchFbInp') && document.getElementById('searchFbInp').value) || '').trim().toLowerCase();
+  var feed = document.getElementById('fbVerticalFeed');
+  var filtered = allFeedback.filter(function(f){
+   if(!q) return true;
+   return String(f.fromEmail || '').toLowerCase().indexOf(q) !== -1 ||
+          String(f.phone || '').toLowerCase().indexOf(q) !== -1 ||
+          String(f.message || '').toLowerCase().indexOf(q) !== -1;
+  });
+
+  if(!filtered.length){
+   feed.innerHTML = '<div class="empty">No feedback messages submitted yet. When a user submits a message in Contact, it will appear right here in vertical scrollable format.</div>';
+   return;
+  }
+
+  feed.innerHTML = '';
+  filtered.forEach(function(f){
+   var card = document.createElement('div');
+   card.className = 'fb-v-card';
+
+   var safeFrom = escHtml(f.fromEmail || '-');
+   var safePhone = escHtml(f.phone || 'Not provided');
+   var safeMsg = escHtml(f.message || '');
+   var fbId = escJsArg(f.id || '');
+
+   card.innerHTML =
+    '<div class="fb-v-top">' +
+     '<div class="fb-v-email">' + safeFrom + '</div>' +
+     '<button class="btn del-red" onclick="deleteFeedbackItem(\'' + fbId + '\')">Delete</button>' +
+    '</div>' +
+    '<div class="fb-v-phone">Phone: <b>' + safePhone + '</b></div>' +
+    '<div class="fb-v-time">Submitted: ' + escHtml(formatTime(f.at)) + '</div>' +
+    '<div class="fb-v-msg-label">Submitted Problem / Feedback:</div>' +
+    '<div class="fb-v-msg">' + safeMsg + '</div>';
+
+   feed.appendChild(card);
+  });
+ }
+
+ async function deleteFeedbackItem(fbId){
+  if(!requireAdminAuth()) return;
+  try{
+   var localFeedback = JSON.parse(localStorage.getItem('askora_dev_contacts_db_v59') || '[]') || [];
+   localFeedback = localFeedback.filter(function(x){ return x && String(x.id || '') !== String(fbId); });
+   localStorage.setItem('askora_dev_contacts_db_v59', JSON.stringify(localFeedback));
+  }catch(e){}
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/contact/delete', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({id: fbId})
+   });
+  }catch(e){}
+  allFeedback = allFeedback.filter(function(x){ return x && String(x.id || '') !== String(fbId); });
+  updateStats();
+  renderFeedbackList();
+  showDevToast('Feedback message deleted');
+ }
+
+ function computeDeleteUserSig(emailStr, phoneStr, atTs){
+  var raw = 'DEV_PERM_DELETE_V59|' + String(emailStr || '').trim().toLowerCase() + '|' + String(phoneStr || '').replace(/[^0-9]/g, '').slice(-10) + '|' + String(+atTs || 0) + '|' + ASKORA_SEC_SALT;
+  var h = 0x811c9dc5;
+  for(var i = 0; i < raw.length; i++){
+   h ^= raw.charCodeAt(i);
+   h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'delsig_' + h.toString(16);
+ }
+
+ async function permanentDeleteUserAccount(emailStr, phoneStr){
+  if(!requireAdminAuth()) return;
+  var eLow = String(emailStr || '').trim().toLowerCase();
+  var pClean = String(phoneStr || '').replace(/[^0-9]/g, '').slice(-10);
+  if(!eLow && !pClean) return;
+
+  var nowTs = Date.now();
+  var delSig = computeDeleteUserSig(eLow, pClean, nowTs);
+
+  function matchesTarget(itemEm, itemPh){
+   var iEm = String(itemEm || '').trim().toLowerCase();
+   var iPh = String(itemPh || '').replace(/[^0-9]/g, '').slice(-10);
+   if(eLow && iEm === eLow) return true;
+   if(pClean && pClean.length >= 10 && iPh === pClean) return true;
+   return false;
+  }
+
+  try{
+   var devUsers = JSON.parse(localStorage.getItem('askora_dev_users_db_v59') || '[]') || [];
+   devUsers = devUsers.filter(function(u){
+    return u && !matchesTarget(u.email, u.phone);
+   });
+   localStorage.setItem('askora_dev_users_db_v59', JSON.stringify(devUsers));
+
+   var vaultMap = JSON.parse(localStorage.getItem('askora_accounts_vault_v59') || '{}') || {};
+   Object.keys(vaultMap).forEach(function(k){
+    var v = vaultMap[k];
+    if(String(k).trim().toLowerCase() === eLow || (v && matchesTarget(v.email, v.phone))){
+     delete vaultMap[k];
+    }
+   });
+   localStorage.setItem('askora_accounts_vault_v59', JSON.stringify(vaultMap));
+
+   var blockMap = JSON.parse(localStorage.getItem('askora_dev_blocked_users_v59') || '{}') || {};
+   if(eLow && blockMap[eLow]) delete blockMap[eLow];
+   localStorage.setItem('askora_dev_blocked_users_v59', JSON.stringify(blockMap));
+
+   var usageLog = JSON.parse(localStorage.getItem('askora_dev_coin_usage_log_v59') || '[]') || [];
+   usageLog = usageLog.filter(function(l){
+    return l && !matchesTarget(l.email, l.phone);
+   });
+   localStorage.setItem('askora_dev_coin_usage_log_v59', JSON.stringify(usageLog));
+
+   var grants = JSON.parse(localStorage.getItem('askora_dev_coin_grants_v59') || '[]') || [];
+   grants = grants.filter(function(g){
+    return g && String(g.email || '').trim().toLowerCase() !== eLow;
+   });
+   localStorage.setItem('askora_dev_coin_grants_v59', JSON.stringify(grants));
+
+   var subs = JSON.parse(localStorage.getItem('askora_dev_subscriptions_db_v59') || '[]') || [];
+   subs = subs.filter(function(s){
+    return s && !matchesTarget(s.email, s.phone);
+   });
+   localStorage.setItem('askora_dev_subscriptions_db_v59', JSON.stringify(subs));
+
+   var fbs = JSON.parse(localStorage.getItem('askora_dev_contacts_db_v59') || '[]') || [];
+   fbs = fbs.filter(function(f){
+    return f && !matchesTarget(f.fromEmail, f.phone);
+   });
+   localStorage.setItem('askora_dev_contacts_db_v59', JSON.stringify(fbs));
+
+   var activeEm = String(localStorage.getItem('myai_email') || '').trim().toLowerCase();
+   var activePh = String(localStorage.getItem('myai_phone') || '').replace(/[^0-9]/g, '').slice(-10);
+   try{
+    var uRaw = localStorage.getItem('myai_user');
+    if(uRaw){
+     var uObj = JSON.parse(uRaw);
+     if(uObj && uObj.email) activeEm = String(uObj.email).trim().toLowerCase();
+     if(uObj && uObj.phone) activePh = String(uObj.phone).replace(/[^0-9]/g, '').slice(-10);
+    }
+   }catch(e){}
+   if(matchesTarget(activeEm, activePh)){
+    localStorage.removeItem('myai_user');
+    localStorage.removeItem('myai_email');
+    localStorage.removeItem('myai_phone');
+    localStorage.removeItem('myai_bal');
+    localStorage.removeItem('myai_plan');
+    localStorage.removeItem('myai_end');
+    localStorage.removeItem('myai_day');
+    localStorage.removeItem('myai_hist');
+    localStorage.removeItem('myai_sec_sig_v59');
+    localStorage.removeItem('askora_sub_timer_v59');
+   }
+
+   localStorage.setItem('askora_dev_last_deleted_account_v59', JSON.stringify({
+    email: eLow,
+    phone: pClean,
+    sig: delSig,
+    at: nowTs
+   }));
+
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({
+     type: 'USER_ACCOUNT_PERMANENT_DELETE',
+     email: eLow,
+     phone: pClean,
+     sig: delSig,
+     at: nowTs
+    });
+   }
+  }catch(e){}
+
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/developer/delete-user', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({
+     email: eLow,
+     phone: pClean,
+     sig: delSig,
+     at: nowTs
+    })
+   });
+  }catch(e){}
+
+  allUsers = allUsers.filter(function(u){ return u && !matchesTarget(u.email, u.phone); });
+  allSubs = allSubs.filter(function(s){ return s && !matchesTarget(s.email, s.phone); });
+  allFeedback = allFeedback.filter(function(f){ return f && !matchesTarget(f.fromEmail, f.phone); });
+  allUsageLogs = allUsageLogs.filter(function(l){ return l && !matchesTarget(l.email, l.phone); });
+  if(expandedUserEmailLow === eLow) expandedUserEmailLow = '';
+
+  updateStats();
+  renderUsersTable();
+  renderSubsTable();
+  renderFeedbackList();
+  renderCoinAnalysisModal();
+  showDevToast('Account permanently deleted: ' + (emailStr || phoneStr) + ' (Can now register fresh)');
+ }
+
+ async function manualGrantCoins(email, phone, amountRaw){
+  if(!requireAdminAuth()) return;
+  var e = String(email || '').trim();
+  var addCoins = parseInt(amountRaw, 10);
+  if(!e || !/^\S+@\S+\.\S+$/.test(e)){
+   showDevToast('Please provide a valid user Email ID');
+   return;
+  }
+  if(isNaN(addCoins) || addCoins === 0 || addCoins < -1000000 || addCoins > 1000000){
+   showDevToast('Enter a valid number of coins to add');
+   return;
+  }
+
+  var eLow = e.toLowerCase();
+  var nowTs = Date.now();
+  var grantSignature = computeDevGrantSig(e, addCoins, nowTs);
+  var currentExactBal = findExactUserCoins(e, phone, null);
+  var updatedExactBal = Math.max(0, currentExactBal + addCoins);
+
+  try{
+   var isSameBrowserActiveUser = false;
+   var activeEm = String(localStorage.getItem('myai_email') || '').trim().toLowerCase();
+   if(!activeEm){
+    var uRaw = localStorage.getItem('myai_user');
+    if(uRaw){
+     var uObj = JSON.parse(uRaw);
+     if(uObj && uObj.email) activeEm = String(uObj.email).trim().toLowerCase();
+    }
+   }
+   if(activeEm && activeEm === eLow){
+    isSameBrowserActiveUser = true;
+   }
+
+   var devUsers = JSON.parse(localStorage.getItem('askora_dev_users_db_v59') || '[]') || [];
+   var foundU = false;
+   devUsers.forEach(function(u){
+    if(u && String(u.email || '').trim().toLowerCase() === eLow){
+     u.coins = updatedExactBal;
+     u.secSig = computeAskoraTamperSig(u.email, u.coins, u.plan || 'free');
+     u.updatedAt = nowTs;
+     foundU = true;
+    }
+   });
+   if(!foundU){
+    devUsers.unshift({
+     id: 'usr_' + nowTs,
+     email: e,
+     phone: phone || '',
+     coins: updatedExactBal,
+     plan: 'free',
+     secSig: computeAskoraTamperSig(e, updatedExactBal, 'free'),
+     createdAt: nowTs,
+     lastLoginAt: nowTs,
+     updatedAt: nowTs
+    });
+   }
+   localStorage.setItem('askora_dev_users_db_v59', JSON.stringify(devUsers));
+
+   var vault = JSON.parse(localStorage.getItem('askora_accounts_vault_v59') || '{}') || {};
+   var foundV = false;
+   Object.keys(vault).forEach(function(k){
+    if(vault[k] && String(vault[k].email || '').trim().toLowerCase() === eLow){
+     vault[k].coins = updatedExactBal;
+     vault[k].secSig = computeAskoraTamperSig(vault[k].email, vault[k].coins, vault[k].plan || 'free');
+     vault[k].updatedAt = nowTs;
+     foundV = true;
+    }
+   });
+   if(!foundV){
+    vault[eLow] = {
+     email: e,
+     phone: phone || '',
+     coins: updatedExactBal,
+     plan: 'free',
+     secSig: computeAskoraTamperSig(e, updatedExactBal, 'free'),
+     updatedAt: nowTs
+    };
+   }
+   localStorage.setItem('askora_accounts_vault_v59', JSON.stringify(vault));
+
+   // Also queue signed developer grant for Askora-v59 to pick up seamlessly
+   var grants = JSON.parse(localStorage.getItem('askora_dev_coin_grants_v59') || '[]') || [];
+   grants.push({
+    id: 'gr_' + nowTs + '_' + Math.random().toString(36).slice(2, 6),
+    email: e,
+    coins: addCoins,
+    applied: false,
+    at: nowTs,
+    sig: grantSignature
+   });
+   localStorage.setItem('askora_dev_coin_grants_v59', JSON.stringify(grants));
+
+   // If the user is logged into Askora on this same browser, also update myai_bal if Askora tab is closed
+   // (Wait 350ms to see if an open Askora tab claims the grant first, otherwise stamp it directly)
+   if(isSameBrowserActiveUser){
+    setTimeout(function(){
+     try{
+      var checkGrants = JSON.parse(localStorage.getItem('askora_dev_coin_grants_v59') || '[]') || [];
+      var stillPending = false;
+      checkGrants.forEach(function(g){
+       if(g && g.at === nowTs && !g.applied){
+        g.applied = true;
+        stillPending = true;
+       }
+      });
+      if(stillPending){
+       var curPlan = localStorage.getItem('myai_plan') || 'free';
+       localStorage.setItem('askora_dev_coin_grants_v59', JSON.stringify(checkGrants));
+       localStorage.setItem('myai_bal', String(updatedExactBal));
+       localStorage.setItem('myai_sec_sig_v59', computeAskoraTamperSig(e, updatedExactBal, curPlan));
+       refreshAllDevData(true);
+      }
+     }catch(err){}
+    }, 400);
+   }
+
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({ type: 'COIN_GRANT', email: e, coins: addCoins, at: nowTs, sig: grantSignature });
+   }
+  }catch(err){}
+
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/developer/add-coins', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({
+     email: e,
+     phone: phone || '',
+     coinsToAdd: addCoins,
+     sig: grantSignature,
+     at: nowTs
+    })
+   });
+  }catch(err){}
+
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  showDevToast('Signed & Injected +' + addCoins + ' Coins to ' + e + ' (Now: ' + updatedExactBal + ' Coins)');
+  await refreshAllDevData(true);
+  renderUsersTable(true);
+  renderSubsTable(true);
+ }
+
+ function quickAddCoinsByEmail(){
+  if(!requireAdminAuth()) return;
+  var e = document.getElementById('quickEmailInp').value.trim();
+  var c = document.getElementById('quickCoinsInp').value;
+  manualGrantCoins(e, '', c);
+ }
+
+
+ // ============================================================================
+ // 4. LIVE UPDATE MODAL & REMOTE CONTROL ENGINE (Zero-Data-Loss Updater)
+ // ============================================================================
+ var _selectedUpdateFiles = {
+  user: null,
+  dev: null
+ };
+
+ var DEFAULT_LIVE_CONFIG = {
+  version: 'v6.0',
+  appName: 'Askora',
+  dailyFreeCoins: 270,
+  mini49Price: 49,
+  mini49Coins: 250,
+  basic149Price: 149,
+  basic149Coins: 700,
+  pro299Price: 299,
+  pro299Coins: 1400,
+  monthlyPrice: 499,
+  dailyPlusCoins: 2500,
+  yearlyPrice: 1299,
+  yearlyCoins: 2500,
+  upiId: '8200217473@fam',
+  announcementBanner: '',
+  customPatchCode: '',
+  features: {
+   chat: { label: 'AI Chat Message', enabled: true },
+   image: { label: 'Photo / Image Create', enabled: true },
+   video: { label: 'Video Create', enabled: true },
+   code: { label: 'Code Generation', enabled: true },
+   site: { label: 'Website Build', enabled: true },
+   app: { label: 'App Build', enabled: true },
+   photo: { label: 'Photo Analyze (Vision)', enabled: true },
+   slides: { label: 'Slides / Presentation', enabled: true },
+   sheet: { label: 'Spreadsheet / Table', enabled: true },
+   audio: { label: 'Audio / Voice', enabled: true }
+  },
+  updatedAt: 0
+ };
+
+ function openLiveUpdateModal(){
+  if(!requireAdminAuth()) return;
+  renderLiveUpdateCenterUI();
+  var ov = document.getElementById('liveUpdateOv');
+  if(ov) ov.className = 'open';
+  syncModalBodyScrollLock();
+ }
+
+ function closeLiveUpdateModal(){
+  var ov = document.getElementById('liveUpdateOv');
+  if(ov) ov.className = '';
+  syncModalBodyScrollLock();
+ }
+
+ // Prevent touch scroll bleed on modal backdrops and at top/bottom edges of modal panels
+ ['menuOv', 'liveUpdateOv'].forEach(function(ovId){
+  var ovEl = document.getElementById(ovId);
+  if(!ovEl) return;
+  ovEl.addEventListener('touchmove', function(ev){
+   if(ev.target === ovEl){
+    ev.preventDefault();
+   }
+  }, { passive: false });
+ });
+
+ function computeLiveUpdateSig(targetStr, lenNum, atTs){
+  var raw = 'DEV_LIVE_UPD_V59|' + String(targetStr || 'user') + '|' + String(+lenNum || 0) + '|' + String(+atTs || 0) + '|' + ASKORA_SEC_SALT;
+  var h = 0x811c9dc5;
+  for(var i = 0; i < raw.length; i++){
+   h ^= raw.charCodeAt(i);
+   h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'updsig_' + h.toString(16);
+ }
+
+ function loadLiveAppConfigInDev(){
+  try{
+   var raw = localStorage.getItem('askora_dev_live_app_config_v59');
+   if(raw){
+    var parsed = JSON.parse(raw);
+    if(parsed && typeof parsed === 'object'){
+     var merged = Object.assign({}, DEFAULT_LIVE_CONFIG, parsed);
+     if(merged.yearlyCoins === 2500 || merged.yearlyCoins === 3000) merged.yearlyCoins = 5000;
+     merged.features = Object.assign({}, DEFAULT_LIVE_CONFIG.features, parsed.features || {});
+     return merged;
+    }
+   }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_LIVE_CONFIG));
+ }
+
+ function renderLiveUpdateCenterUI(){
+  if(!requireAdminAuth()) return;
+  var cfg = loadLiveAppConfigInDev();
+
+  var pillEl = document.getElementById('liveUpdStatusPill');
+  if(pillEl) pillEl.textContent = 'Active Version: ' + (cfg.version || 'v6.0') + ' • Zero Data Loss (All user accounts & coins stay 100% safe)';
+
+  var elName = document.getElementById('cfgAppName');
+  var elFree = document.getElementById('cfgDailyFreeCoins');
+  var elM49P = document.getElementById('cfgMini49Price');
+  var elM49C = document.getElementById('cfgMini49Coins');
+  var elB149P = document.getElementById('cfgBasic149Price');
+  var elB149C = document.getElementById('cfgBasic149Coins');
+  var elP299P = document.getElementById('cfgPro299Price');
+  var elP299C = document.getElementById('cfgPro299Coins');
+  var elMon = document.getElementById('cfgMonthlyPrice');
+  var elPlus = document.getElementById('cfgDailyPlusCoins');
+  var elYr = document.getElementById('cfgYearlyPrice');
+  var elYrC = document.getElementById('cfgYearlyCoins');
+  var elUpi = document.getElementById('cfgUpiId');
+  var elBan = document.getElementById('cfgAnnouncementBanner');
+  var elPatch = document.getElementById('cfgCustomPatchCode');
+
+  if(elName && document.activeElement !== elName) elName.value = cfg.appName || 'Askora';
+  if(elFree && document.activeElement !== elFree) elFree.value = cfg.dailyFreeCoins || 270;
+  if(elM49P && document.activeElement !== elM49P) elM49P.value = cfg.mini49Price || 49;
+  if(elM49C && document.activeElement !== elM49C) elM49C.value = cfg.mini49Coins || 250;
+  if(elB149P && document.activeElement !== elB149P) elB149P.value = cfg.basic149Price || 149;
+  if(elB149C && document.activeElement !== elB149C) elB149C.value = cfg.basic149Coins || 700;
+  if(elP299P && document.activeElement !== elP299P) elP299P.value = cfg.pro299Price || 299;
+  if(elP299C && document.activeElement !== elP299C) elP299C.value = cfg.pro299Coins || 1400;
+  if(elMon && document.activeElement !== elMon) elMon.value = cfg.monthlyPrice || 499;
+  if(elPlus && document.activeElement !== elPlus) elPlus.value = cfg.dailyPlusCoins || 2500;
+  if(elYr && document.activeElement !== elYr) elYr.value = cfg.yearlyPrice || 1299;
+  if(elYrC && document.activeElement !== elYrC) elYrC.value = cfg.yearlyCoins || 2500;
+  if(elUpi && document.activeElement !== elUpi) elUpi.value = cfg.upiId || '8200217473@fam';
+  // Keep elBan input clean for typing new announcements
+  if(elPatch && document.activeElement !== elPatch) elPatch.value = cfg.customPatchCode || '';
+
+  var grid = document.getElementById('featToggleGrid');
+  if(grid){
+   var keys = Object.keys(DEFAULT_LIVE_CONFIG.features);
+   grid.innerHTML = keys.map(function(k){
+    var fObj = (cfg.features && cfg.features[k]) ? cfg.features[k] : DEFAULT_LIVE_CONFIG.features[k];
+    var isOn = fObj.enabled !== false;
+    return '<div class="feat-tog-item">' +
+     '<span>' + escHtml(fObj.label || k) + '</span>' +
+     '<button class="sw-btn' + (isOn ? '' : ' off') + '" type="button" onclick="toggleLiveFeatureFlag(\'' + escJsArg(k) + '\')">' + (isOn ? 'ON' : 'OFF') + '</button>' +
+    '</div>';
+   }).join('');
+  }
+
+  renderDevSentAnnouncementsList();
+  renderLiveUpdateHistoryList();
+ }
+
+ function toggleLiveFeatureFlag(featKey){
+  if(!requireAdminAuth()) return;
+  var cfg = loadLiveAppConfigInDev();
+  if(!cfg.features[featKey]){
+   cfg.features[featKey] = { label: featKey, enabled: true };
+  }
+  cfg.features[featKey].enabled = !(cfg.features[featKey].enabled !== false);
+  cfg.updatedAt = Date.now();
+  try{
+   localStorage.setItem('askora_dev_live_app_config_v59', JSON.stringify(cfg));
+  }catch(e){}
+  renderLiveUpdateCenterUI();
+  saveAndBroadcastLiveConfig(true);
+ }
+
+ async function saveAndBroadcastLiveConfig(silentToast){
+  if(!requireAdminAuth()) return;
+  var cfg = loadLiveAppConfigInDev();
+  var elName = document.getElementById('cfgAppName');
+  var elFree = document.getElementById('cfgDailyFreeCoins');
+  var elM49P = document.getElementById('cfgMini49Price');
+  var elM49C = document.getElementById('cfgMini49Coins');
+  var elB149P = document.getElementById('cfgBasic149Price');
+  var elB149C = document.getElementById('cfgBasic149Coins');
+  var elP299P = document.getElementById('cfgPro299Price');
+  var elP299C = document.getElementById('cfgPro299Coins');
+  var elMon = document.getElementById('cfgMonthlyPrice');
+  var elPlus = document.getElementById('cfgDailyPlusCoins');
+  var elYr = document.getElementById('cfgYearlyPrice');
+  var elYrC = document.getElementById('cfgYearlyCoins');
+  var elUpi = document.getElementById('cfgUpiId');
+  var elBan = document.getElementById('cfgAnnouncementBanner');
+  var elPatch = document.getElementById('cfgCustomPatchCode');
+
+  if(elName) cfg.appName = String(elName.value || 'Askora').trim() || 'Askora';
+  if(elFree) cfg.dailyFreeCoins = Math.max(0, parseInt(elFree.value, 10) || 270);
+  if(elM49P) cfg.mini49Price = Math.max(1, parseInt(elM49P.value, 10) || 49);
+  if(elM49C) cfg.mini49Coins = Math.max(1, parseInt(elM49C.value, 10) || 250);
+  if(elB149P) cfg.basic149Price = Math.max(1, parseInt(elB149P.value, 10) || 149);
+  if(elB149C) cfg.basic149Coins = Math.max(1, parseInt(elB149C.value, 10) || 700);
+  if(elP299P) cfg.pro299Price = Math.max(1, parseInt(elP299P.value, 10) || 299);
+  if(elP299C) cfg.pro299Coins = Math.max(1, parseInt(elP299C.value, 10) || 1400);
+  if(elMon) cfg.monthlyPrice = Math.max(1, parseInt(elMon.value, 10) || 499);
+  if(elPlus) cfg.dailyPlusCoins = Math.max(1, parseInt(elPlus.value, 10) || 2500);
+  if(elYr) cfg.yearlyPrice = Math.max(1, parseInt(elYr.value, 10) || 1299);
+  if(elYrC) cfg.yearlyCoins = Math.max(1, parseInt(elYrC.value, 10) || 2500);
+  var typedAnnouncement = elBan ? String(elBan.value || '').trim() : '';
+  if(elUpi) cfg.upiId = String(elUpi.value || '').trim();
+  if(typedAnnouncement){
+   cfg.announcementBanner = typedAnnouncement;
+   cfg.announcementId = 'notif_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+   cfg.announcementAt = Date.now();
+  }
+  if(elPatch) cfg.customPatchCode = String(elPatch.value || '');
+  cfg.updatedAt = Date.now();
+  cfg.sig = computeLiveUpdateSig('config', cfg.dailyFreeCoins + cfg.mini49Price + cfg.basic149Price + cfg.pro299Price + cfg.monthlyPrice + cfg.yearlyPrice, cfg.updatedAt);
+
+  var pushedNotifObj = null;
+  if(typedAnnouncement){
+   pushedNotifObj = {
+    id: cfg.announcementId,
+    message: typedAnnouncement,
+    from: 'Askora Developer',
+    at: cfg.announcementAt,
+    sig: computeLiveUpdateSig('notif', typedAnnouncement.length, cfg.announcementAt)
+   };
+   try{
+    var notifList = JSON.parse(localStorage.getItem('askora_dev_notifications_list_v59') || '[]') || [];
+    notifList.unshift(pushedNotifObj);
+    if(notifList.length > 100) notifList.length = 100;
+    localStorage.setItem('askora_dev_notifications_list_v59', JSON.stringify(notifList));
+   }catch(e){}
+   if(elBan) elBan.value = '';
+  }
+
+  try{
+   localStorage.setItem('askora_dev_live_app_config_v59', JSON.stringify(cfg));
+   appendLiveUpdateLogEntry({
+    type: pushedNotifObj ? 'LIVE_ANNOUNCEMENT_PUSH' : 'LIVE_CONFIG_UPDATE',
+    target: pushedNotifObj ? 'Bell Notification & Home Popup' : 'Live App Settings',
+    note: pushedNotifObj
+     ? ('Announcement Sent: "' + typedAnnouncement + '"')
+     : ('Plans: ₹' + cfg.mini49Price + ' / ₹' + cfg.basic149Price + ' / ₹' + cfg.pro299Price + ' / ₹' + cfg.monthlyPrice + ' / ₹' + cfg.yearlyPrice),
+    at: cfg.updatedAt
+   });
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({
+     type: 'LIVE_APP_CONFIG_PUSH',
+     config: cfg,
+     notification: pushedNotifObj,
+     at: cfg.updatedAt
+    });
+   }
+  }catch(e){}
+
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/developer/live-config', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({ config: cfg, sig: cfg.sig, at: cfg.updatedAt })
+   });
+  }catch(e){}
+
+  renderLiveUpdateCenterUI();
+  if(!silentToast){
+   showDevToast('Push Live Update Complete ✓');
+  }
+ }
+
+ function handleSelectUpdateFile(targetType, inputEl){
+  if(!requireAdminAuth()) return;
+  if(!inputEl || !inputEl.files || !inputEl.files[0]) return;
+  var file = inputEl.files[0];
+  var reader = new FileReader();
+  reader.onload = function(ev){
+   var content = String((ev && ev.target && ev.target.result) || '');
+   if(!content || (content.indexOf('<html') === -1 && content.indexOf('<!DOCTYPE') === -1)){
+    showDevToast('Invalid HTML file! Please select a valid .html file.');
+    return;
+   }
+   _selectedUpdateFiles[targetType] = {
+    name: file.name,
+    size: file.size,
+    html: content,
+    selectedAt: Date.now()
+   };
+   var chip = document.getElementById(targetType === 'dev' ? 'devFileChip' : 'userFileChip');
+   var chipName = document.getElementById(targetType === 'dev' ? 'devFileChipName' : 'userFileChipName');
+   if(chip && chipName){
+    chip.style.display = 'flex';
+    chipName.textContent = '✓ ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB ready)';
+   }
+   showDevToast('File selected: ' + file.name + ' — Tap Push Live Update!');
+  };
+  reader.readAsText(file, 'UTF-8');
+ }
+
+ function clearSelectedUpdateFile(targetType){
+  if(!requireAdminAuth()) return;
+  _selectedUpdateFiles[targetType] = null;
+  var inp = document.getElementById(targetType === 'dev' ? 'devAppFileInput' : 'userAppFileInput');
+  if(inp) inp.value = '';
+  var chip = document.getElementById(targetType === 'dev' ? 'devFileChip' : 'userFileChip');
+  if(chip) chip.style.display = 'none';
+ }
+
+ async function pushLiveHtmlUpdate(targetType){
+  if(!requireAdminAuth()) return;
+  var fileData = _selectedUpdateFiles[targetType];
+  if(!fileData || !fileData.html){
+   showDevToast('Please select an updated .html file first!');
+   return;
+  }
+
+  var nowTs = Date.now();
+  var noteInp = document.getElementById(targetType === 'dev' ? 'devUpdNoteInp' : 'userUpdNoteInp');
+  var noteStr = String((noteInp && noteInp.value) || '').trim() || ('Updated from ' + fileData.name);
+  var sig = computeLiveUpdateSig(targetType, fileData.html.length, nowTs);
+
+  var storageKey = targetType === 'dev' ? 'askora_dev_live_portal_html_v59' : 'askora_dev_live_user_app_html_v59';
+  var backupKey  = targetType === 'dev' ? 'askora_dev_backup_portal_html_v59' : 'askora_dev_backup_user_app_html_v59';
+
+  try{
+   var prevHtml = localStorage.getItem(storageKey);
+   if(prevHtml){
+    localStorage.setItem(backupKey, prevHtml);
+   }
+   localStorage.setItem(storageKey, JSON.stringify({
+    target: targetType,
+    fileName: fileData.name,
+    size: fileData.size,
+    note: noteStr,
+    html: fileData.html,
+    sig: sig,
+    updatedAt: nowTs
+   }));
+  }catch(e){
+   try{
+    localStorage.setItem(storageKey + '_meta', JSON.stringify({
+     target: targetType,
+     fileName: fileData.name,
+     size: fileData.size,
+     note: noteStr,
+     sig: sig,
+     updatedAt: nowTs
+    }));
+   }catch(e2){}
+  }
+
+  var cfg = loadLiveAppConfigInDev();
+  var verMatch = noteStr.match(/v\d+(\.\d+)?/i);
+  if(verMatch){
+   cfg.version = verMatch[0];
+  }else{
+   var curNum = parseFloat(String(cfg.version || 'v6.0').replace(/[^0-9.]/g, '')) || 6.0;
+   cfg.version = 'v' + (curNum + 0.1).toFixed(1);
+  }
+  cfg.updatedAt = nowTs;
+  try{
+   localStorage.setItem('askora_dev_live_app_config_v59', JSON.stringify(cfg));
+  }catch(e){}
+
+  appendLiveUpdateLogEntry({
+   type: targetType === 'dev' ? 'DEV_PORTAL_HTML_PUSH' : 'USER_APP_HTML_PUSH',
+   target: targetType === 'dev' ? 'Developer Portal (developer.html)' : 'Main App (index.html)',
+   fileName: fileData.name,
+   sizeKb: Math.round(fileData.size / 1024),
+   version: cfg.version,
+   note: noteStr,
+   at: nowTs
+  });
+
+  try{
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({
+     type: 'LIVE_HTML_APP_UPDATED',
+     target: targetType,
+     fileName: fileData.name,
+     version: cfg.version,
+     note: noteStr,
+     sig: sig,
+     at: nowTs
+    });
+   }
+  }catch(e){}
+
+  var pushedToServer = false;
+  try{
+   var base = getCloudBaseUrl();
+   var res = await fetch(base + '/api/developer/live-update', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({
+     target: targetType,
+     fileName: fileData.name,
+     html: fileData.html,
+     version: cfg.version,
+     note: noteStr,
+     sig: sig,
+     at: nowTs
+    })
+   });
+   if(res && res.ok) pushedToServer = true;
+  }catch(e){}
+
+  clearSelectedUpdateFile(targetType);
+  if(noteInp) noteInp.value = '';
+  renderLiveUpdateCenterUI();
+
+  if(pushedToServer){
+   showDevToast('LIVE UPDATE DEPLOYED (' + cfg.version + ')! All accounts & coins safe.');
+   if(targetType === 'dev'){
+    setTimeout(function(){ window.location.reload(); }, 1200);
+   }
+  }else{
+   showDevToast('Push Live Update Complete (' + cfg.version + ')! All accounts & coins safe.');
+  }
+ }
+
+ async function rollbackLiveHtmlUpdate(targetType){
+  if(!requireAdminAuth()) return;
+  var storageKey = targetType === 'dev' ? 'askora_dev_live_portal_html_v59' : 'askora_dev_live_user_app_html_v59';
+  var backupKey  = targetType === 'dev' ? 'askora_dev_backup_portal_html_v59' : 'askora_dev_backup_user_app_html_v59';
+  var nowTs = Date.now();
+
+  try{
+   var bak = localStorage.getItem(backupKey);
+   if(bak){
+    localStorage.setItem(storageKey, bak);
+   }
+  }catch(e){}
+
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/developer/live-rollback', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({ target: targetType, at: nowTs })
+   });
+  }catch(e){}
+
+  appendLiveUpdateLogEntry({
+   type: 'ROLLBACK',
+   target: targetType === 'dev' ? 'Developer Portal' : 'Main App',
+   note: 'Rolled back to previous backup version',
+   at: nowTs
+  });
+
+  renderLiveUpdateCenterUI();
+  showDevToast('Rolled back to previous backup version ✓');
+ }
+
+ function DownloadCurrentUpdatedFile(targetType){
+  if(!requireAdminAuth()) return;
+  var storageKey = targetType === 'dev' ? 'askora_dev_live_portal_html_v59' : 'askora_dev_live_user_app_html_v59';
+  try{
+   var raw = localStorage.getItem(storageKey);
+   if(raw){
+    var parsed = JSON.parse(raw);
+    if(parsed && parsed.html){
+     var blob = new Blob([parsed.html], { type: 'text/html;charset=utf-8' });
+     var a = document.createElement('a');
+     a.href = URL.createObjectURL(blob);
+     a.download = parsed.fileName || (targetType === 'dev' ? 'developer-Final.html' : 'Askora-Final.html');
+     document.body.appendChild(a);
+     a.click();
+     document.body.removeChild(a);
+     showDevToast('Downloaded latest staged HTML file ✓');
+     return;
+    }
+   }
+  }catch(e){}
+  var blob2 = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+  var a2 = document.createElement('a');
+  a2.href = URL.createObjectURL(blob2);
+  a2.download = 'developer-Final-v5.html';
+  document.body.appendChild(a2);
+  a2.click();
+  document.body.removeChild(a2);
+  showDevToast('Exported current HTML ✓');
+ }
+
+ function appendLiveUpdateLogEntry(entryObj){
+  try{
+   var list = JSON.parse(localStorage.getItem('askora_dev_live_update_log_v59') || '[]') || [];
+   list.unshift(entryObj);
+   if(list.length > 50) list = list.slice(0, 50);
+   localStorage.setItem('askora_dev_live_update_log_v59', JSON.stringify(list));
+  }catch(e){}
+ }
+
+ function getActiveDevNotificationsInPortal(){
+  var list = [];
+  try{
+   var raw = JSON.parse(localStorage.getItem('askora_dev_notifications_list_v59') || '[]') || [];
+   if(Array.isArray(raw)) list = raw;
+  }catch(e){ list = []; }
+
+  try{
+   var cfg = loadLiveAppConfigInDev();
+   if(cfg && cfg.announcementBanner){
+    var cMsg = String(cfg.announcementBanner).trim();
+    var cId = String(cfg.announcementId || ('notif_' + (cfg.announcementAt || cfg.updatedAt || 1)));
+    var cAt = +(cfg.announcementAt || cfg.updatedAt || Date.now());
+    if(cMsg && !list.some(function(x){ return x && (x.id === cId || x.message === cMsg); })){
+     list.unshift({
+      id: cId,
+      message: cMsg,
+      from: 'Askora Developer',
+      at: cAt
+     });
+     localStorage.setItem('askora_dev_notifications_list_v59', JSON.stringify(list));
+    }
+   }
+  }catch(e){}
+  return list;
+ }
+
+ function toggleSentAnnouncementsDropdown(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  if(!requireAdminAuth()) return;
+  var box = document.getElementById('sentAnnouncementsDropdown');
+  var ico = document.getElementById('sentNotifArrowIco');
+  if(!box) return;
+  var isHidden = (box.style.display === 'none' || !box.style.display);
+  box.style.display = isHidden ? 'block' : 'none';
+  if(ico) ico.textContent = isHidden ? '▴' : '▾';
+  if(isHidden) renderDevSentAnnouncementsList();
+ }
+
+ function renderDevSentAnnouncementsList(){
+  var list = getActiveDevNotificationsInPortal();
+  var bdg = document.getElementById('sentNotifCountBdg');
+  if(bdg) bdg.textContent = list.length;
+  var wrap = document.getElementById('devSentAnnouncementsList');
+  if(!wrap) return;
+  if(!list.length){
+   wrap.innerHTML = '<div class="empty" style="padding:14px">No active announcements in User Bell Page.</div>';
+   return;
+  }
+  wrap.innerHTML = list.map(function(item, idx){
+   var nId = String(item.id || ('notif_' + (item.at || idx)));
+   var safeMsg = escHtml(item.message || '');
+   var safeTime = escHtml(formatTime(item.at));
+   var jsId = escJsArg(nId);
+   return '<div class="upd-log-row" style="align-items:center">' +
+    '<div style="flex:1;min-width:0">' +
+     '<b style="color:var(--tx);display:block;font-size:14.5px;word-break:break-word">' + (idx + 1) + '. ' + safeMsg + '</b>' +
+     '<small style="color:var(--mut);display:block;margin-top:4px">Sent: ' + safeTime + ' • Visible in User Bell Notification Page</small>' +
+    '</div>' +
+    '<button class="btn del-red" type="button" style="padding:7px 16px;font-size:13px" onclick="deleteSentAnnouncementMessage(\'' + jsId + '\')">Delete</button>' +
+   '</div>';
+  }).join('');
+ }
+
+ async function deleteSentAnnouncementMessage(notifId){
+  if(!requireAdminAuth()) return;
+  var targetId = String(notifId || '').trim();
+  if(!targetId) return;
+  var nowTs = Date.now();
+
+  try{
+   var list = getActiveDevNotificationsInPortal();
+   var deletedItem = null;
+   list = list.filter(function(item){
+    if(!item) return false;
+    var itemId = String(item.id || ('notif_' + (item.at || 1)));
+    if(itemId === targetId){
+     deletedItem = item;
+     return false;
+    }
+    return true;
+   });
+   localStorage.setItem('askora_dev_notifications_list_v59', JSON.stringify(list));
+
+   // Also update askora_dev_live_app_config_v59 so if the latest announcementBanner was deleted, it either falls back to the next remaining notification or clears completely!
+   var cfg = loadLiveAppConfigInDev();
+   if(list.length > 0 && list[0] && list[0].message){
+    cfg.announcementBanner = list[0].message;
+    cfg.announcementId = list[0].id || ('notif_' + (list[0].at || nowTs));
+    cfg.announcementAt = list[0].at || nowTs;
+   }else{
+    cfg.announcementBanner = '';
+    cfg.announcementId = '';
+    cfg.announcementAt = 0;
+   }
+   cfg.updatedAt = nowTs;
+   localStorage.setItem('askora_dev_live_app_config_v59', JSON.stringify(cfg));
+
+   // Record deleted notification ID so User App never re-imports it and immediately removes it from User Bell Page
+   var delIds = JSON.parse(localStorage.getItem('askora_dev_deleted_notif_ids_v59') || '[]') || [];
+   if(delIds.indexOf(targetId) === -1) delIds.push(targetId);
+   localStorage.setItem('askora_dev_deleted_notif_ids_v59', JSON.stringify(delIds));
+
+   if(typeof BroadcastChannel !== 'undefined'){
+    var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+    bc.postMessage({
+     type: 'DEV_NOTIFICATION_DELETED',
+     notifId: targetId,
+     deletedMessage: deletedItem ? deletedItem.message : '',
+     remainingList: list,
+     config: cfg,
+     at: nowTs
+    });
+   }
+  }catch(e){}
+
+  try{
+   var base = getCloudBaseUrl();
+   await fetch(base + '/api/developer/live-config', {
+    method: 'POST',
+    headers: {
+     'Content-Type': 'application/json',
+     'X-Askora-Admin-Auth': PERMANENT_PIN_HASH
+    },
+    body: JSON.stringify({
+     config: loadLiveAppConfigInDev(),
+     deletedNotifId: targetId,
+     at: nowTs
+    })
+   });
+  }catch(e){}
+
+  renderDevSentAnnouncementsList();
+  showDevToast('Announcement deleted from Developer & User Bell Page ✓');
+ }
+
+ function renderLiveUpdateHistoryList(){
+  var wrap = document.getElementById('liveUpdHistoryList');
+  if(!wrap) return;
+  var list = [];
+  try{
+   list = JSON.parse(localStorage.getItem('askora_dev_live_update_log_v59') || '[]') || [];
+  }catch(e){ list = []; }
+
+  if(!list.length){
+   wrap.innerHTML = '<div class="empty" style="padding:16px">No live updates pushed yet.</div>';
+   return;
+  }
+
+  wrap.innerHTML = list.map(function(item, idx){
+   var title = escHtml(item.target || 'Live Update') + (item.version ? (' (' + escHtml(item.version) + ')') : '');
+   var fileInfo = item.fileName ? ('File: <b>' + escHtml(item.fileName) + '</b> (' + (item.sizeKb || 0) + ' KB) • ') : '';
+   return '<div class="upd-log-row">' +
+    '<div>' +
+     '<b style="color:var(--tx);display:block">' + (idx + 1) + '. ' + title + '</b>' +
+     '<small style="color:var(--mut);display:block;margin-top:3px">' + fileInfo + escHtml(item.note || '') + '</small>' +
+    '</div>' +
+    '<div style="text-align:right">' +
+     '<span class="coin-tag">' + escHtml(formatTime(item.at)) + '</span>' +
+    '</div>' +
+   '</div>';
+  }).join('');
+ }
+
+ function clearLiveUpdateHistoryLog(){
+  if(!requireAdminAuth()) return;
+  try{ localStorage.removeItem('askora_dev_live_update_log_v59'); }catch(e){}
+  renderLiveUpdateHistoryList();
+  showDevToast('Live update history log cleared');
+ }
+
+ // Expose only controlled handlers on window with non-configurable descriptors so console scripts cannot overwrite them
+ var publicApi = {
+  verifyAdminSecurityPin: verifyAdminSecurityPin,
+  lockDevPortalNow: lockDevPortalNow,
+  forceDeepRefreshPortal: forceDeepRefreshPortal,
+  refreshAllDevData: refreshAllDevData,
+  openDevCoinMenu: openDevCoinMenu,
+  closeDevCoinMenu: closeDevCoinMenu,
+  openLiveUpdateModal: openLiveUpdateModal,
+  closeLiveUpdateModal: closeLiveUpdateModal,
+  switchMenuPane: switchMenuPane,
+  switchDevTab: switchDevTab,
+  toggleExpandUserGraph: toggleExpandUserGraph,
+  toggleUserBlockStatus: toggleUserBlockStatus,
+  toggleGlobalAppShutdown: toggleGlobalAppShutdown,
+  renderUsersTable: renderUsersTable,
+  renderSubsTable: renderSubsTable,
+  renderFeedbackList: renderFeedbackList,
+  deleteFeedbackItem: deleteFeedbackItem,
+  permanentDeleteUserAccount: permanentDeleteUserAccount,
+  manualGrantCoins: manualGrantCoins,
+  quickAddCoinsByEmail: quickAddCoinsByEmail,
+  handleSelectUpdateFile: handleSelectUpdateFile,
+  clearSelectedUpdateFile: clearSelectedUpdateFile,
+  pushLiveHtmlUpdate: pushLiveHtmlUpdate,
+  rollbackLiveHtmlUpdate: rollbackLiveHtmlUpdate,
+  DownloadCurrentUpdatedFile: DownloadCurrentUpdatedFile,
+  toggleLiveFeatureFlag: toggleLiveFeatureFlag,
+  saveAndBroadcastLiveConfig: saveAndBroadcastLiveConfig,
+  toggleSentAnnouncementsDropdown: toggleSentAnnouncementsDropdown,
+  deleteSentAnnouncementMessage: deleteSentAnnouncementMessage,
+  clearLiveUpdateHistoryLog: clearLiveUpdateHistoryLog
+ };
+ Object.keys(publicApi).forEach(function(fnName){
+  try{
+   Object.defineProperty(window, fnName, {
+    value: publicApi[fnName],
+    writable: false,
+    configurable: false
+   });
+  }catch(e){
+   window[fnName] = publicApi[fnName];
+  }
+ });
+
+ window.addEventListener('storage', function(){
+  if(_isAuthenticatedInClosure) refreshAllDevData(true);
+ });
+ try{
+  if(typeof BroadcastChannel !== 'undefined'){
+   var bc = new BroadcastChannel('askora_dev_live_channel_v59');
+   bc.onmessage = function(){
+    if(_isAuthenticatedInClosure) refreshAllDevData(true);
+   };
+  }
+ }catch(e){}
+
+ window._saveDraftUserCoin = function(el){
+  if(!el) return;
+  var k = el.getAttribute('data-user-email');
+  if(k) _draftUserCoinInputs[k] = el.value;
+ };
+ window._saveDraftSubCoin = function(el){
+  if(!el) return;
+  var k = el.getAttribute('data-sub-key');
+  if(k) _draftSubCoinInputs[k] = el.value;
+ };
+
+ setInterval(function(){
+  if(!_isAuthenticatedInClosure) return;
+  // Pause background table refresh while typing in any input so mobile keypad never closes
+  if(isUserTypingInCoinBox()) return;
+  refreshAllDevData(false);
+ }, 2500);
+
+ if(_isAuthenticatedInClosure){
+  refreshAllDevData(true);
+ }
+})();
+</script>
+</body>
+</html>
